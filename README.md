@@ -47,7 +47,7 @@ npm run lint
 - 主题通过 `<html data-theme="night|day">` 切换：首屏内联脚本按路径设置，客户端跳转时由 `ThemeRouteSync` 同步；目录结构不变。
 - 设计变量（颜色、描边、圆角、阴影）集中在 `src/app/globals.css` 顶部的 `:root` 与 `[data-theme="night"]`。
 - 字体自托管在 `src/fonts/`：得意黑（中文标题）、Outfit（英文与数字）、Caveat（签名），均为开源可商用字体，通过 `next/font/local` 接入。
-- 暂无真实图片：头像、封面、夜景背景都先用 CSS 渐变占位，后续替换图片无需改布局。
+- 暂无真实图片：头像、夜景背景用 CSS 渐变占位；日间文章封面用方格纸面板 + 胶带贴纸占位。后续替换图片无需改布局。
 
 ## 目录结构
 

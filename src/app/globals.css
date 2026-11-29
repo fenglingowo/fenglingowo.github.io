@@ -566,6 +566,13 @@
     opacity: 0.9;
   }
 
+  .article-cover__tape,
+  .article-cover__label,
+  .article-cover__heart,
+  .article-cover__star {
+    display: none;
+  }
+
   .article-cover__badge {
     position: absolute;
     top: 14px;
@@ -1134,14 +1141,84 @@
     box-shadow: 0 30px 60px -36px rgba(176, 86, 112, 0.55);
   }
 
+  /* 封面改为手账纸：奶白底 + 方格纸纹理 + 细虚线 */
   [data-theme="day"] .article-cover {
     border-radius: 18px;
     aspect-ratio: 16 / 10;
+    border: 1px dashed #edd2d0;
+    background-color: #fdfaf7;
+    background-image:
+      linear-gradient(rgba(238, 214, 208, 0.26) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(238, 214, 208, 0.26) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
   /* 去掉底部渐变遮罩，让封面完整露出 */
   [data-theme="day"] .article-cover::after {
     display: none;
+  }
+
+  /* 纸上柔光：樱粉与杏色各一团，替换默认的白色高光 */
+  [data-theme="day"] .article-cover::before {
+    background:
+      radial-gradient(circle at 78% 20%, rgba(242, 160, 181, 0.2), transparent 46%),
+      radial-gradient(circle at 18% 86%, rgba(243, 195, 159, 0.18), transparent 52%);
+  }
+
+  /* 手账纸不做 hover 缩放，保持静止的纸感 */
+  [data-theme="day"] .article-card:hover .article-cover::before {
+    transform: none;
+  }
+
+  /* 和纸胶带 */
+  [data-theme="day"] .article-cover__tape {
+    display: block;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 60px;
+    height: 14px;
+    transform: translateX(-50%) rotate(-3deg);
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(242, 160, 181, 0.42) 0 6px,
+      rgba(255, 255, 255, 0.6) 6px 12px
+    );
+    opacity: 0.8;
+  }
+
+  /* 右上角英文角标 */
+  [data-theme="day"] .article-cover__label {
+    display: block;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: var(--font-latin), sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    color: rgba(176, 86, 112, 0.45);
+  }
+
+  /* 角落贴纸 */
+  [data-theme="day"] .article-cover__heart {
+    display: block;
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    width: 18px;
+    color: #e9a6b8;
+    opacity: 0.8;
+  }
+
+  [data-theme="day"] .article-cover__star {
+    display: block;
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    width: 12px;
+    color: #ecc49f;
+    opacity: 0.9;
   }
 
   [data-theme="day"] .article-cover__badge {
@@ -1154,7 +1231,9 @@
   }
 
   [data-theme="day"] .article-body {
-    padding: 16px 8px 10px;
+    padding: 14px 8px 10px;
+    margin-top: 12px;
+    border-top: 1px dashed #f4ded9;
   }
 
   [data-theme="day"] .article-title {
