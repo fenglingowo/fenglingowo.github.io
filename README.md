@@ -2,14 +2,14 @@
 
 个人主页 + 简单博客 + 爱好展示，中文站点。
 
-当前阶段为**工程骨架**：只包含页面结构、路由与占位内容，尚未做视觉设计。
+当前状态：**第一版视觉已完成**，页面结构与样式可看；文章、爱好均为占位内容，图片位使用渐变色块代替。
 
 ## 技术栈
 
 - Next.js 16（App Router）
 - React 19
 - TypeScript
-- Tailwind CSS 4（已配置，本阶段未使用具体样式）
+- Tailwind CSS 4
 - ESLint
 - 静态导出（`output: "export"`），产物为 `out/`
 
@@ -40,42 +40,59 @@ npm run build
 npm run lint
 ```
 
+## 视觉与主题
+
+- **首页整页夜间风**：深蓝夜空、巨型标题、手写签名、荧光黄绿单点强调。
+- **其余页面日间风**：奶油底色、毛玻璃胶囊导航、2px 描边圆角卡片、柔和阴影。
+- 主题通过 `<html data-theme="night|day">` 切换：首屏内联脚本按路径设置，客户端跳转时由 `ThemeRouteSync` 同步；目录结构不变。
+- 设计变量（颜色、描边、圆角、阴影）集中在 `src/app/globals.css` 顶部的 `:root` 与 `[data-theme="night"]`。
+- 字体自托管在 `src/fonts/`：得意黑（中文标题）、Outfit（英文与数字）、Caveat（签名），均为开源可商用字体，通过 `next/font/local` 接入。
+- 暂无真实图片：头像、封面、夜景背景都先用 CSS 渐变占位，后续替换图片无需改布局。
+
 ## 目录结构
 
 ```
 src/
 ├─ app/
-│  ├─ layout.tsx          # 根布局：语言、metadata、页头页脚
-│  ├─ page.tsx            # 首页（个人主页占位）
-│  ├─ globals.css         # 全局样式入口，目前只有 Tailwind 引入
+│  ├─ layout.tsx          # 根布局：字体、metadata、主题初始化、页头页脚
+│  ├─ page.tsx            # 首页（夜间 Hero + 最新文章 + 爱好 + 站点信息）
+│  ├─ globals.css         # 主题变量与组件样式
+│  ├─ icon.svg            # 站点图标
 │  ├─ not-found.tsx       # 全站 404
 │  ├─ blog/
-│  │  ├─ page.tsx         # 博客列表占位
-│  │  └─ [slug]/page.tsx  # 博客详情占位
-│  └─ hobbies/page.tsx    # 爱好展示占位
+│  │  ├─ page.tsx         # 博客列表
+│  │  └─ [slug]/page.tsx  # 博客详情（目录卡 + 占位正文）
+│  └─ hobbies/page.tsx    # 爱好展示
 ├─ components/
-│  ├─ site-header.tsx     # 页头与主导航
-│  └─ site-footer.tsx     # 页脚
+│  ├─ site-header.tsx     # 胶囊导航（客户端，根据路径高亮）
+│  ├─ site-footer.tsx     # 页脚
+│  ├─ theme-route-sync.tsx# 客户端跳转时同步主题
+│  ├─ article-card.tsx    # 文章卡
+│  ├─ hobby-card.tsx      # 爱好卡
+│  └─ section-title.tsx   # 区块标题
+├─ fonts/                 # 自托管字体
 └─ lib/
-   └─ site.ts             # 站点常量（站名、简介、导航）
+   ├─ site.ts             # 站点常量（站名、签名、导航）
+   ├─ posts.ts            # 占位文章数据
+   └─ hobbies.ts          # 占位爱好数据
 ```
 
 ## 站点配置
 
-站名、简介和导航集中在 `src/lib/site.ts`。
+站名、签名、简介和导航集中在 `src/lib/site.ts`。
 
 ## 路由
 
 | 路径 | 说明 |
 | --- | --- |
-| `/` | 首页 |
+| `/` | 首页（夜间） |
 | `/blog` | 博客列表 |
-| `/blog/hello-world` | 博客详情占位（`dynamicParams = false`，其余 slug 返回 404） |
+| `/blog/[slug]` | 博客详情；当前生成三篇占位文章，其余 slug 返回 404（`dynamicParams = false`） |
 | `/hobbies` | 爱好展示 |
 
 ## 部署（静态导出 + Nginx）
 
-已选定静态导出：`npm run build` 生成 `out/`，上传到服务器由 Nginx 托管，服务器无需 Node 常驻。
+`npm run build` 生成 `out/`，上传到服务器由 Nginx 托管，服务器无需 Node 常驻。
 
 Nginx 配置示例（路径按实际修改）：
 
@@ -99,11 +116,17 @@ server {
 }
 ```
 
-说明：`/blog/hello-world` 对应 `out/blog/hello-world.html`，靠 `$uri.html` 规则命中。目前没有域名，可直接用服务器 IP 访问。
+说明：`/blog/build-my-site` 对应 `out/blog/build-my-site.html`，靠 `$uri.html` 规则命中。目前没有域名，可直接用服务器 IP 访问。
+
+## Windows 构建的补充处理
+
+Next.js 16.4.6 在 Windows 上做静态导出时，会把预取的 RSC 文件写成嵌套目录（如 `out/blog/__next.blog/__PAGE__.txt`），而浏览器请求的是 `out/blog/__next.blog.__PAGE__.txt`，导致预取请求 404。
+
+`scripts/flatten-rsc.mjs` 会在 `next build` 之后把这些目录整理成正确的文件名，并已挂到 `npm run build` 里。上游 issue：<https://github.com/vercel/next.js/issues/85374>；若之后升级的 Next.js 已修复，脚本会找不到目录并直接空跑。
 
 ## 后续计划
 
-- 视觉设计（将参考给定示例）
-- 博客内容层（Markdown 文章）
-- 爱好页内容
+- 替换占位图片：头像、文章封面、夜间背景图
+- 博客内容层（Markdown 文章、列表分页、真实目录）
+- 爱好页真实内容
 - 上传服务器、绑定域名（可选）
