@@ -566,10 +566,11 @@
     opacity: 0.9;
   }
 
-  .article-cover__tape,
-  .article-cover__label,
-  .article-cover__heart,
-  .article-cover__star {
+  .note-tape,
+  .note-label,
+  .note-heart,
+  .note-star,
+  .note-date {
     display: none;
   }
 
@@ -1141,10 +1142,9 @@
     box-shadow: 0 30px 60px -36px rgba(176, 86, 112, 0.55);
   }
 
-  /* 封面改为手账纸：奶白底 + 方格纸纹理 + 细虚线 */
-  [data-theme="day"] .article-cover {
-    border-radius: 18px;
-    aspect-ratio: 16 / 10;
+  /* ---------- 手账纸封面（文章卡 / 详情封面 / 爱好卡共用） ---------- */
+  [data-theme="day"] .note-paper {
+    position: relative;
     border: 1px dashed #edd2d0;
     background-color: #fdfaf7;
     background-image:
@@ -1153,16 +1153,25 @@
     background-size: 24px 24px;
   }
 
+  /* 纸面柔光：樱粉与杏色各一团 */
+  [data-theme="day"] .note-paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 78% 20%, rgba(242, 160, 181, 0.18), transparent 46%),
+      radial-gradient(circle at 18% 86%, rgba(243, 195, 159, 0.16), transparent 52%);
+  }
+
+  [data-theme="day"] .article-cover {
+    border-radius: 18px;
+    aspect-ratio: 16 / 10;
+  }
+
   /* 去掉底部渐变遮罩，让封面完整露出 */
   [data-theme="day"] .article-cover::after {
     display: none;
-  }
-
-  /* 纸上柔光：樱粉与杏色各一团，替换默认的白色高光 */
-  [data-theme="day"] .article-cover::before {
-    background:
-      radial-gradient(circle at 78% 20%, rgba(242, 160, 181, 0.2), transparent 46%),
-      radial-gradient(circle at 18% 86%, rgba(243, 195, 159, 0.18), transparent 52%);
   }
 
   /* 手账纸不做 hover 缩放，保持静止的纸感 */
@@ -1171,7 +1180,7 @@
   }
 
   /* 和纸胶带 */
-  [data-theme="day"] .article-cover__tape {
+  [data-theme="day"] .note-tape {
     display: block;
     position: absolute;
     top: 10px;
@@ -1189,7 +1198,7 @@
   }
 
   /* 右上角英文角标 */
-  [data-theme="day"] .article-cover__label {
+  [data-theme="day"] .note-label {
     display: block;
     position: absolute;
     top: 14px;
@@ -1201,7 +1210,7 @@
   }
 
   /* 角落贴纸 */
-  [data-theme="day"] .article-cover__heart {
+  [data-theme="day"] .note-heart {
     display: block;
     position: absolute;
     right: 16px;
@@ -1211,7 +1220,7 @@
     opacity: 0.8;
   }
 
-  [data-theme="day"] .article-cover__star {
+  [data-theme="day"] .note-star {
     display: block;
     position: absolute;
     left: 16px;
@@ -1262,6 +1271,7 @@
   [data-theme="day"] .hobby-cover {
     border-radius: 18px;
     aspect-ratio: 4 / 3;
+    color: rgba(176, 86, 112, 0.62);
   }
 
   [data-theme="day"] .hobby-body {
@@ -1270,9 +1280,41 @@
 
   /* ---------- 文章详情 ---------- */
   [data-theme="day"] .post-cover {
-    border: 10px solid #ffffff;
-    border-radius: 30px;
-    box-shadow: 0 30px 60px -44px rgba(176, 86, 112, 0.55);
+    border-radius: 28px;
+    box-shadow: 0 26px 50px -44px rgba(176, 86, 112, 0.5);
+  }
+
+  /* 详情页封面上的胶带、角标、日期与贴纸 */
+  [data-theme="day"] .post-cover .note-tape {
+    width: 92px;
+    height: 20px;
+    top: 14px;
+  }
+
+  [data-theme="day"] .post-cover .note-label {
+    top: 20px;
+    right: 24px;
+    font-size: 11px;
+    letter-spacing: 0.34em;
+  }
+
+  [data-theme="day"] .post-cover .note-star {
+    left: 24px;
+    bottom: 22px;
+    width: 16px;
+  }
+
+  [data-theme="day"] .note-date {
+    display: block;
+    position: absolute;
+    right: 26px;
+    bottom: 14px;
+    font-family: var(--font-latin), sans-serif;
+    font-size: clamp(26px, 3.4vw, 48px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    color: rgba(176, 86, 112, 0.16);
   }
 
   [data-theme="day"] .post-meta {
@@ -1389,6 +1431,20 @@
   .notfound__card {
     padding: 44px 24px 36px;
     border-radius: 28px;
+  }
+
+  /* 窄屏下收小胶带与角标，避免重叠 */
+  [data-theme="day"] .post-cover .note-tape {
+    width: 64px;
+    height: 14px;
+    top: 10px;
+  }
+
+  [data-theme="day"] .post-cover .note-label {
+    top: 14px;
+    right: 12px;
+    font-size: 9px;
+    letter-spacing: 0.22em;
   }
 }
 

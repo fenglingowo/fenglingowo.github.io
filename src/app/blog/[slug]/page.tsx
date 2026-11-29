@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
 import { PageDecor } from "@/components/page-decor";
 import { findPlaceholderPost, placeholderPosts } from "@/lib/posts";
 
@@ -47,11 +46,14 @@ export default async function BlogPostPage({
           </div>
         </header>
 
-        <div
-          className="post-cover"
-          style={{ background: post.cover } as CSSProperties}
-          aria-hidden
-        />
+        <div className="post-cover note-paper" aria-hidden>
+          <span className="note-tape" />
+          <span className="note-label">ARTICLE NOTE</span>
+          <span className="note-date">{post.date.replaceAll("-", ".")}</span>
+          <svg className="note-star" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.6l1.9 6.4 6.5 1.9-6.5 1.9-1.9 6.4-1.9-6.4L3.6 10.9l6.5-1.9L12 2.6Z" />
+          </svg>
+        </div>
 
         <div className="post-layout">
           <div className="prose">

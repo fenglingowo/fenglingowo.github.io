@@ -8,18 +8,18 @@ export function ArticleCard({ post }: { post: PlaceholderPost }) {
     <article className="article-card">
       <Link href={`/blog/${post.slug}`} className="article-card__link">
         <div
-          className="article-cover"
+          className="article-cover note-paper"
           style={{ "--cover": post.cover } as CSSProperties}
         >
           <span className="article-cover__badge">{post.category}</span>
 
           {/* 以下装饰只在日间显示，夜间靠 CSS 隐藏 */}
-          <span className="article-cover__tape" aria-hidden />
-          <span className="article-cover__label" aria-hidden>
+          <span className="note-tape" aria-hidden />
+          <span className="note-label" aria-hidden>
             NOTE
           </span>
           <svg
-            className="article-cover__heart"
+            className="note-heart"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden
@@ -27,7 +27,7 @@ export function ArticleCard({ post }: { post: PlaceholderPost }) {
             <path d="M12 20.4S4.6 15.8 4.6 10.6A4.1 4.1 0 0 1 12 7.9a4.1 4.1 0 0 1 7.4 2.7c0 5.2-7.4 9.8-7.4 9.8Z" />
           </svg>
           <svg
-            className="article-cover__star"
+            className="note-star"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden

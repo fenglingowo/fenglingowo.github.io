@@ -6,10 +6,11 @@ export function HobbyCard({ hobby }: { hobby: Hobby }) {
   return (
     <article className="hobby-card">
       <div
-        className="hobby-cover"
+        className="hobby-cover note-paper"
         style={{ "--cover": hobby.cover } as CSSProperties}
         aria-hidden
       >
+        <span className="note-tape" />
         <HobbyIcon name={hobby.icon} />
       </div>
       <div className="hobby-body">
