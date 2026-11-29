@@ -8,27 +8,28 @@
 :root {
   color-scheme: light;
 
-  --page: #fff8f1;
-  --page-soft: #fff1e3;
+  /* 日间：Yaron 式奶油 + 樱粉，边界柔和 */
+  --page: #fff9f5;
+  --page-soft: #fff1ea;
   --surface: #ffffff;
-  --surface-2: #fffaf4;
-  --fg: #231915;
-  --fg-soft: #786e64;
-  --primary: #a55526;
-  --on-primary: #fff8f1;
+  --surface-2: #fff6f1;
+  --fg: #2a1b17;
+  --fg-soft: #8a7368;
+  --primary: #b05670;
+  --on-primary: #fff9f5;
   --accent: #f2a0b5;
-  --border: #dcc8b4;
-  --border-soft: #f1e6db;
-  --shadow: 0 2px 8px rgba(35, 25, 21, 0.04), 0 24px 48px -28px rgba(35, 25, 21, 0.25);
-  --nav-bg: rgba(255, 255, 255, 0.72);
-  --nav-border: rgba(35, 25, 21, 0.08);
-  --nav-hover: rgba(165, 85, 38, 0.08);
-  --nav-active: rgba(165, 85, 38, 0.1);
-  --nav-shadow: 0 2px 8px rgba(35, 25, 21, 0.04);
-  --chip-bg: #fffaf4;
+  --border: #f3dcd2;
+  --border-soft: #faede7;
+  --shadow: 0 22px 48px -32px rgba(176, 86, 112, 0.35);
+  --nav-bg: rgba(255, 255, 255, 0.82);
+  --nav-border: #f6e3da;
+  --nav-hover: #fff0f4;
+  --nav-active: #fde7ee;
+  --nav-shadow: 0 10px 24px -20px rgba(176, 86, 112, 0.6);
+  --chip-bg: #fff4f6;
   --card-cover-a: #f6ddc7;
   --card-cover-b: #e8b99a;
-  --radius-card: 16px;
+  --radius-card: 22px;
 }
 
 [data-theme="night"] {
@@ -183,6 +184,14 @@
   .nav__link[aria-current="page"] {
     color: var(--fg);
     background: var(--nav-active);
+  }
+
+  /* 导航图标：只在日间页面显示（Yaron 式带小图标） */
+  .nav__icon {
+    display: none;
+    width: 14px;
+    height: 14px;
+    flex: none;
   }
 
   /* ---------- 首页 Hero（夜间） ---------- */
@@ -989,3 +998,318 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+/* ============================================================
+   日间页面：Yaron 风覆盖
+   粉色点缀、大圆角、无硬边框、画框式封面、贴纸小装饰
+   夜间首页不受影响（选择器带 [data-theme="day"]）
+   ============================================================ */
+@layer base {
+  [data-theme="day"] body {
+    background:
+      radial-gradient(52% 38% at 100% 0%, #ffe9f0 0%, transparent 62%),
+      radial-gradient(46% 36% at 0% 18%, #fff0e2 0%, transparent 58%),
+      var(--page);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  /* ---------- 导航 ---------- */
+  [data-theme="day"] .brand {
+    background: rgba(255, 255, 255, 0.86);
+    border-color: var(--nav-border);
+    box-shadow: var(--nav-shadow);
+  }
+
+  [data-theme="day"] .brand__avatar {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
+  }
+
+  [data-theme="day"] .brand__name {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  [data-theme="day"] .nav {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: var(--nav-border);
+    box-shadow: var(--nav-shadow);
+    padding: 6px;
+  }
+
+  [data-theme="day"] .nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--fg-soft);
+    padding: 8px 14px;
+  }
+
+  [data-theme="day"] .nav__link:hover {
+    background: var(--nav-hover);
+    color: var(--primary);
+  }
+
+  [data-theme="day"] .nav__link[aria-current="page"] {
+    background: var(--nav-active);
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  [data-theme="day"] .nav__icon {
+    display: inline-block;
+  }
+
+  /* ---------- 页面头部 ---------- */
+  .page-shell {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .page-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #fdeef2;
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .page-kicker svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .page-title {
+    font-family: var(--font-display), var(--font-latin), sans-serif;
+    font-weight: 400;
+  }
+
+  .title-dot {
+    color: var(--accent);
+  }
+
+  .squiggle {
+    display: block;
+    width: 132px;
+    height: 12px;
+    margin-top: 14px;
+    color: var(--accent);
+    opacity: 0.85;
+  }
+
+  .page-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  /* ---------- 胶囊标签 ---------- */
+  [data-theme="day"] .chip {
+    border-color: transparent;
+    background: var(--chip-bg);
+    color: var(--primary);
+    font-weight: 500;
+    padding: 6px 14px;
+  }
+
+  /* ---------- 文章卡：画框式 ---------- */
+  [data-theme="day"] .article-card {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: 0 18px 40px -34px rgba(176, 86, 112, 0.55);
+  }
+
+  [data-theme="day"] .article-card:hover {
+    border-color: #f0becb;
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px -36px rgba(176, 86, 112, 0.55);
+  }
+
+  [data-theme="day"] .article-cover {
+    border-radius: 18px;
+    aspect-ratio: 16 / 10;
+  }
+
+  /* 去掉底部渐变遮罩，让封面完整露出 */
+  [data-theme="day"] .article-cover::after {
+    display: none;
+  }
+
+  [data-theme="day"] .article-cover__badge {
+    top: 12px;
+    left: 12px;
+    padding: 4px 11px;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--primary);
+    box-shadow: 0 4px 10px -6px rgba(42, 27, 23, 0.25);
+  }
+
+  [data-theme="day"] .article-body {
+    padding: 16px 8px 10px;
+  }
+
+  [data-theme="day"] .article-title {
+    font-size: 1.08rem;
+  }
+
+  [data-theme="day"] .article-meta {
+    margin-top: 12px;
+  }
+
+  /* ---------- 爱好卡 ---------- */
+  [data-theme="day"] .hobby-card {
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: var(--surface);
+    box-shadow: 0 18px 40px -34px rgba(176, 86, 112, 0.5);
+  }
+
+  [data-theme="day"] .hobby-card:hover {
+    border-color: #f0becb;
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px -36px rgba(176, 86, 112, 0.5);
+  }
+
+  [data-theme="day"] .hobby-cover {
+    border-radius: 18px;
+    aspect-ratio: 4 / 3;
+  }
+
+  [data-theme="day"] .hobby-body {
+    padding: 14px 8px 8px;
+  }
+
+  /* ---------- 文章详情 ---------- */
+  [data-theme="day"] .post-cover {
+    border: 10px solid #ffffff;
+    border-radius: 30px;
+    box-shadow: 0 30px 60px -44px rgba(176, 86, 112, 0.55);
+  }
+
+  [data-theme="day"] .post-meta {
+    gap: 8px;
+  }
+
+  [data-theme="day"] .toc-card {
+    border: 1px dashed #efc9ba;
+    border-radius: 22px;
+    background: #fffdfb;
+    box-shadow: 0 14px 30px -30px rgba(176, 86, 112, 0.5);
+  }
+
+  [data-theme="day"] .toc-card__title {
+    color: var(--primary);
+  }
+
+  [data-theme="day"] .prose blockquote {
+    padding: 12px 18px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 14px 14px 0;
+    background: #fff4f6;
+  }
+
+  /* ---------- 404 ---------- */
+  .notfound__card {
+    position: relative;
+    width: min(100%, 560px);
+    padding: 56px 44px 48px;
+    border: 1px solid var(--border);
+    border-radius: 34px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 30px 60px -40px rgba(176, 86, 112, 0.5);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  [data-theme="day"] .notfound__code {
+    background: linear-gradient(120deg, #e9a6b8 10%, #b05670 55%, #d89b7d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- 页脚 ---------- */
+  [data-theme="day"] .site-footer {
+    border-top: 1px dashed var(--border);
+    background: transparent;
+  }
+
+  /* ---------- 贴纸装饰 ---------- */
+  .page-decor {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .page-decor svg {
+    position: absolute;
+    color: var(--accent);
+    opacity: 0.75;
+    animation: deco-float 7s ease-in-out infinite;
+  }
+
+  .deco--heart-a {
+    width: 26px;
+    top: 14%;
+    right: 8%;
+    transform: rotate(12deg);
+  }
+
+  .deco--star-a {
+    width: 20px;
+    top: 18%;
+    right: 22%;
+    color: #f3c39f;
+    animation-delay: 1.2s;
+  }
+
+  .deco--heart-b {
+    width: 16px;
+    bottom: 12%;
+    left: 3%;
+    opacity: 0.55;
+    transform: rotate(-14deg);
+    animation-delay: 2s;
+  }
+
+  .deco--dot-a {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f2c9b8;
+    top: 38%;
+    right: 4%;
+    border: none;
+  }
+}
+
+@keyframes deco-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-decor svg {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .notfound__card {
+    padding: 44px 24px 36px;
+    border-radius: 28px;
+  }
+}
+

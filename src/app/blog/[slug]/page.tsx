@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
+import { PageDecor } from "@/components/page-decor";
 import { findPlaceholderPost, placeholderPosts } from "@/lib/posts";
 
 // 静态导出只生成 generateStaticParams 列出的路径，其余 slug 直接 404
@@ -20,7 +21,7 @@ export async function generateMetadata({
   return { title: post?.title ?? "文章" };
 }
 
-// 博客详情：日间风。正文为占位排版，用于确认行宽、行高与目录卡
+// 博客详情：日间 Yaron 风。正文为占位排版，用于确认行宽、行高与目录卡
 export default async function BlogPostPage({
   params,
 }: PageProps<"/blog/[slug]">) {
@@ -33,9 +34,11 @@ export default async function BlogPostPage({
 
   return (
     <div className="page-shell">
+      <PageDecor />
+
       <article>
         <header className="post-head">
-          <p className="eyebrow">{post.category}</p>
+          <span className="page-kicker">{post.category}</span>
           <h1 className="post-title">{post.title}</h1>
           <div className="post-meta">
             <time dateTime={post.date}>{post.date}</time>

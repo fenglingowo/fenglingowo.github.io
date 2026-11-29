@@ -43,7 +43,7 @@ npm run lint
 ## 视觉与主题
 
 - **首页整页夜间风**：深蓝夜空、巨型标题、手写签名、荧光黄绿单点强调。
-- **其余页面日间风**：奶油底色、毛玻璃胶囊导航、2px 描边圆角卡片、柔和阴影。
+- **其余页面日间风（Yaron 参考）**：奶油粉底色、樱粉点缀、带图标的毛玻璃胶囊导航、画框式大圆角卡片、手绘波浪线与贴纸装饰。
 - 主题通过 `<html data-theme="night|day">` 切换：首屏内联脚本按路径设置，客户端跳转时由 `ThemeRouteSync` 同步；目录结构不变。
 - 设计变量（颜色、描边、圆角、阴影）集中在 `src/app/globals.css` 顶部的 `:root` 与 `[data-theme="night"]`。
 - 字体自托管在 `src/fonts/`：得意黑（中文标题）、Outfit（英文与数字）、Caveat（签名），均为开源可商用字体，通过 `next/font/local` 接入。
@@ -69,7 +69,9 @@ src/
 │  ├─ theme-route-sync.tsx# 客户端跳转时同步主题
 │  ├─ article-card.tsx    # 文章卡
 │  ├─ hobby-card.tsx      # 爱好卡
-│  └─ section-title.tsx   # 区块标题
+│  ├─ section-title.tsx   # 区块标题
+│  ├─ page-decor.tsx      # 日间页面的贴纸装饰
+│  └─ doodle.tsx          # 手绘波浪线
 ├─ fonts/                 # 自托管字体
 └─ lib/
    ├─ site.ts             # 站点常量（站名、签名、导航）
