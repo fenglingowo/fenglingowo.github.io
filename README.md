@@ -1,4 +1,4 @@
-# 个人网站
+# 风铃轻响
 
 个人主页 + 简单博客 + 爱好展示，中文站点。
 
@@ -11,6 +11,7 @@
 - TypeScript
 - Tailwind CSS 4（已配置，本阶段未使用具体样式）
 - ESLint
+- 静态导出（`output: "export"`），产物为 `out/`
 
 ## 环境要求
 
@@ -25,12 +26,13 @@ npm run dev
 
 打开 <http://localhost:3000> 查看。
 
-## 构建与本地预览
+## 构建
 
 ```bash
 npm run build
-npm run start
 ```
+
+构建完成后，静态文件输出到 `out/` 目录。
 
 ## 代码检查
 
@@ -60,7 +62,7 @@ src/
 
 ## 站点配置
 
-站名、简介和导航集中在 `src/lib/site.ts`。当前站名 `个人网站` 为占位，确定正式名称后改这一处即可。
+站名、简介和导航集中在 `src/lib/site.ts`。
 
 ## 路由
 
@@ -68,21 +70,40 @@ src/
 | --- | --- |
 | `/` | 首页 |
 | `/blog` | 博客列表 |
-| `/blog/[slug]` | 博客详情 |
+| `/blog/hello-world` | 博客详情占位（`dynamicParams = false`，其余 slug 返回 404） |
 | `/hobbies` | 爱好展示 |
 
-## 部署（尚未确定，本阶段未配置）
+## 部署（静态导出 + Nginx）
 
-云服务器已就绪但还没有域名，后续两种方式二选一：
+已选定静态导出：`npm run build` 生成 `out/`，上传到服务器由 Nginx 托管，服务器无需 Node 常驻。
 
-1. **静态导出**：`next.config.ts` 中加入 `output: 'export'`，构建产物为 `out/`，由 Nginx 直接托管，服务器无需 Node 常驻。
-2. **Node 常驻**：服务器上执行 `npm run build` 后用 `npm run start`（配合 pm2 或 systemd 守护）。
+Nginx 配置示例（路径按实际修改）：
 
-无域名时可直接用服务器 IP 访问。
+```nginx
+server {
+    listen 80;
+    server_name _;
+
+    root /var/www/windbell;
+    index index.html;
+
+    location / {
+        # 依次匹配原文件、同名 .html、目录下 index.html
+        try_files $uri $uri.html $uri/ =404;
+    }
+
+    error_page 404 /404.html;
+    location = /404.html {
+        internal;
+    }
+}
+```
+
+说明：`/blog/hello-world` 对应 `out/blog/hello-world.html`，靠 `$uri.html` 规则命中。目前没有域名，可直接用服务器 IP 访问。
 
 ## 后续计划
 
 - 视觉设计（将参考给定示例）
 - 博客内容层（Markdown 文章）
 - 爱好页内容
-- 部署到云服务器、绑定域名
+- 上传服务器、绑定域名（可选）
