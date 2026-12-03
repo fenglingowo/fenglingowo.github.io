@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+.astro/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 本地笔记，不随仓库发布
+提示词.txt
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.env
+.env.*

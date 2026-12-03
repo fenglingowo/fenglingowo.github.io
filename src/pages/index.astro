@@ -1,0 +1,486 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import { getCollection } from "astro:content";
+import { site } from "../site.config";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const formatter = new Intl.DateTimeFormat("zh-CN", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const hobbies = [
+  {
+    label: "音乐",
+    en: "MUSIC",
+    desc: "循环过的歌，配着歌词听。",
+    href: "/hobbies#music",
+    image: "/member_full-2.png",
+  },
+  {
+    label: "动漫",
+    en: "ANIME",
+    desc: "看过的番，随手记两句。",
+    href: "/hobbies#anime",
+    image: "/snap_full-1.png",
+  },
+];
+---
+
+<BaseLayout>
+  <Hero />
+
+  <!-- 简介 -->
+  <section id="intro" class="wrap intro">
+    <div class="intro-media" data-reveal>
+      <div class="intro-frame">
+        <img src="/member_full.png" alt="抱着吉他的少女插画" loading="lazy" decoding="async" />
+      </div>
+      <p class="intro-caption">— 关于我</p>
+    </div>
+
+    <div class="intro-text">
+      <p class="kicker" data-reveal>ABOUT ME</p>
+      <h2 class="intro-title" data-reveal style="--reveal-delay: 80ms">
+        一个还在路上的<br />前端学习者。
+      </h2>
+      <p class="intro-body" data-reveal style="--reveal-delay: 160ms">
+        白天写页面，晚上听歌。喜欢把喜欢的东西收集起来，整理成看得见的样子。
+        这个小站就是其中一个盒子：文章、歌单、看过的番，都往里面放。
+      </p>
+      <ul class="intro-tags" data-reveal style="--reveal-delay: 220ms">
+        <li>前端</li>
+        <li>音乐</li>
+        <li>动漫</li>
+        <li>手写体爱好者</li>
+      </ul>
+      <a class="text-link" href="/about" data-reveal style="--reveal-delay: 260ms">
+        了解更多
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- 最新文章 -->
+  <section class="wrap latest">
+    <div class="section-head">
+      <div>
+        <p class="kicker">JOURNAL</p>
+        <h2 class="section-title">最近写的</h2>
+      </div>
+      <a class="text-link" href="/blog">
+        全部文章
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+
+    <div class="post-grid">
+      {posts.map((post, index) => (
+        <a class="post-card" href={`/blog/${post.id}`} data-reveal style={`--reveal-delay: ${index * 80}ms`}>
+          <div class="post-meta">
+            <time datetime={post.data.date.toISOString()}>{formatter.format(post.data.date)}</time>
+          </div>
+          <h3 class="post-title">{post.data.title}</h3>
+          <p class="post-desc">{post.data.description}</p>
+          <div class="post-tags">
+            {post.data.tags.map((tag) => (
+              <span>{tag}</span>
+            ))}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 爱好 -->
+  <section class="wrap hobbies">
+    <div class="section-head">
+      <div>
+        <p class="kicker">INTERESTS</p>
+        <h2 class="section-title">喜欢的东西</h2>
+      </div>
+      <a class="text-link" href="/hobbies">
+        看一眼
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+
+    <div class="hobby-grid">
+      {hobbies.map((item, index) => (
+        <a class="hobby-card" href={item.href} data-reveal style={`--reveal-delay: ${index * 100}ms`}>
+          <img src={item.image} alt="" loading="lazy" decoding="async" />
+          <span class="hobby-shade" aria-hidden="true"></span>
+          <span class="hobby-en">{item.en}</span>
+          <span class="hobby-body">
+            <span class="hobby-label">{item.label}</span>
+            <span class="hobby-desc">{item.desc}</span>
+          </span>
+          <span class="hobby-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 一句话 -->
+  <section class="wrap motto">
+    <p data-reveal>
+      <span class="motto-mark">“</span>
+      把喜欢的东西收好，<br class="motto-br" />日子就不会太难过。
+      <span class="motto-sign">— {site.name}</span>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ===== 通用小节头 ===== */
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: clamp(24px, 4vw, 40px);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3.4vw, 40px);
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    margin-top: 10px;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--color-ink-2);
+    transition: color 0.3s, gap 0.3s;
+  }
+
+  .text-link:hover {
+    color: var(--color-rose);
+    gap: 10px;
+  }
+
+  /* ===== 简介 ===== */
+  .intro {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(32px, 6vw, 80px);
+    align-items: center;
+    padding-top: clamp(60px, 9vw, 110px);
+  }
+
+  .intro-frame {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    transform: rotate(-2deg);
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    aspect-ratio: 4 / 5;
+  }
+
+  .intro-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, transparent 55%, rgba(227, 93, 106, 0.14));
+  }
+
+  .intro-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out-soft);
+  }
+
+  .intro-frame:hover img {
+    transform: scale(1.04);
+  }
+
+  .intro-caption {
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--color-ink-3);
+    text-align: center;
+    transform: rotate(-2deg);
+  }
+
+  .intro-title {
+    font-family: var(--font-display);
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.28;
+    margin-top: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .intro-body {
+    margin-top: 20px;
+    color: var(--color-ink-2);
+    font-size: 15px;
+    line-height: 2;
+    max-width: 46ch;
+  }
+
+  .intro-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 26px;
+    list-style: none;
+    padding: 0;
+  }
+
+  .intro-tags li {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-2);
+  }
+
+  .intro-text .text-link {
+    margin-top: 30px;
+  }
+
+  /* ===== 最新文章 ===== */
+  .latest {
+    padding-top: clamp(90px, 13vw, 150px);
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 26px 24px 24px;
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid var(--color-line);
+    transition:
+      transform 0.5s var(--ease-out-soft),
+      box-shadow 0.5s var(--ease-out-soft),
+      background-color 0.5s,
+      border-color 0.5s;
+  }
+
+  .post-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(227, 93, 106, 0.22);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .post-meta {
+    display: flex;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-3);
+  }
+
+  .post-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.45;
+    letter-spacing: 0.02em;
+  }
+
+  .post-desc {
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--color-ink-2);
+    flex: 1;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .post-tags span {
+    font-size: 11px;
+    color: var(--color-rose);
+    background: rgba(227, 93, 106, 0.08);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+
+  /* ===== 爱好 ===== */
+  .hobbies {
+    padding-top: clamp(90px, 13vw, 150px);
+  }
+
+  .hobby-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .hobby-card {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(260px, 32vw, 380px);
+    border-radius: 26px;
+    overflow: hidden;
+    padding: 26px;
+    color: #fff;
+    isolation: isolate;
+  }
+
+  .hobby-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 1.2s var(--ease-out-soft);
+  }
+
+  .hobby-card:hover img {
+    transform: scale(1.05);
+  }
+
+  .hobby-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      rgba(38, 18, 24, 0.72) 0%,
+      rgba(38, 18, 24, 0.22) 45%,
+      transparent 75%
+    );
+  }
+
+  .hobby-en {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    opacity: 0.7;
+  }
+
+  .hobby-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hobby-label {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3vw, 34px);
+    letter-spacing: 0.06em;
+  }
+
+  .hobby-desc {
+    font-size: 13px;
+    opacity: 0.78;
+  }
+
+  .hobby-arrow {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: background-color 0.4s, transform 0.4s;
+  }
+
+  .hobby-card:hover .hobby-arrow {
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(8deg);
+  }
+
+  /* ===== 一句话 ===== */
+  .motto {
+    padding-top: clamp(90px, 13vw, 150px);
+    text-align: center;
+  }
+
+  .motto p {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3.6vw, 42px);
+    line-height: 1.7;
+    letter-spacing: 0.06em;
+    color: var(--color-ink);
+  }
+
+  .motto-mark {
+    color: var(--color-rose);
+    opacity: 0.5;
+  }
+
+  .motto-sign {
+    display: block;
+    margin-top: 18px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--color-ink-3);
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 900px) {
+    .post-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .intro-frame {
+      max-width: 340px;
+      margin-inline: auto;
+      transform: rotate(-1.5deg);
+    }
+
+    .intro-text {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hobby-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .motto-br {
+      display: none;
+    }
+  }
+</style>

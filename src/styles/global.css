@@ -1,0 +1,230 @@
+@import "tailwindcss";
+@import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
+@import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+
+/* ===== 主题令牌：浅色暖调（粉 / 白 / 红 / 黄）===== */
+@theme {
+  --color-paper: #fff9f4;
+  --color-paper-2: #fff1e6;
+  --color-cream: #fff3dc;
+  --color-ink: #2b1d22;
+  --color-ink-2: #7b6570;
+  --color-ink-3: #a8949c;
+  --color-rose: #e35d6a;
+  --color-rose-soft: #ffdde1;
+  --color-amber: #f4b544;
+  --color-line: #f1ded5;
+
+  --font-display: "LXGW WenKai", "Kaiti SC", "KaiTi", "STKaiti", serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  --radius-card: 22px;
+  --shadow-soft: 0 24px 60px -32px rgba(150, 80, 90, 0.45);
+  --shadow-lift: 0 30px 70px -34px rgba(150, 80, 90, 0.55);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-paper);
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(1100px 620px at 88% -12%, #ffe4dc 0%, transparent 62%),
+      radial-gradient(900px 520px at -8% 18%, #fff0d6 0%, transparent 58%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-rose-soft);
+    color: var(--color-ink);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* 尊重系统的"减少动态效果"设置 */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* 通用内容容器 */
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 5vw, 48px);
+  }
+
+  /* 小标签 */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+
+  .kicker::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* 文章正文排版 */
+  .prose {
+    font-size: 16px;
+    line-height: 2;
+    color: var(--color-ink-2);
+  }
+
+  .prose > * + * {
+    margin-top: 1.4em;
+  }
+
+  .prose h2,
+  .prose h3 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  .prose h2 {
+    margin-top: 2.4em;
+    font-size: 26px;
+  }
+
+  .prose h3 {
+    margin-top: 2em;
+    font-size: 21px;
+  }
+
+  .prose strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .prose a {
+    color: var(--color-rose);
+    border-bottom: 1px solid rgba(227, 93, 106, 0.35);
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.4em;
+  }
+
+  .prose ul {
+    list-style: none;
+  }
+
+  .prose ul > li {
+    position: relative;
+    padding-left: 1em;
+  }
+
+  .prose ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--color-rose);
+    opacity: 0.6;
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose li + li {
+    margin-top: 0.5em;
+  }
+
+  .prose blockquote {
+    margin: 1.8em 0;
+    padding: 14px 20px;
+    border-left: 2px solid var(--color-rose);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 0 12px 12px 0;
+    color: var(--color-ink-2);
+  }
+
+  .prose code {
+    font-size: 0.9em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(227, 93, 106, 0.08);
+    color: var(--color-rose);
+  }
+
+  .prose pre {
+    padding: 18px 20px;
+    border-radius: 16px;
+    overflow-x: auto;
+    background: #2b1d22;
+    color: #fff9f4;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .prose pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  .prose img {
+    border-radius: 16px;
+  }
+
+  .prose hr {
+    border: none;
+    height: 1px;
+    background: var(--color-line);
+    margin: 2.4em 0;
+  }
+
+  /* 滚动进入视口的动画 */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 0.9s var(--ease-out-soft),
+      transform 0.9s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}

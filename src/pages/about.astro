@@ -1,0 +1,249 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../site.config";
+
+const favorites = ["动画", "日系音乐", "手写字", "设计", "咖啡", "深夜写作"];
+---
+
+<BaseLayout title="关于" description="关于我，以及这个小站。">
+  <header class="about-head wrap">
+    <p class="kicker" data-reveal>ABOUT</p>
+    <h1 class="about-title" data-reveal style="--reveal-delay: 60ms">关于我</h1>
+    <p class="about-lead" data-reveal style="--reveal-delay: 120ms">
+      你好，我是{site.name}。一个还在学习前端的普通人，<br />
+      喜欢把喜欢的东西整理成看得见的样子。
+    </p>
+  </header>
+
+  <section class="about-grid wrap">
+    <aside class="about-aside" data-reveal>
+      <div class="portrait">
+        <img src="/member_full-1.png" alt="舞台上的吉他少女插画" loading="lazy" decoding="async" />
+      </div>
+      <p class="portrait-note">「先喜欢，再谈意义。」</p>
+    </aside>
+
+    <div class="about-body">
+      <section class="block" data-reveal>
+        <h2>我在做什么</h2>
+        <p>
+          目前主要在学习前端开发，用 Astro、React 这些工具做东西。
+          比起堆功能，我更喜欢把页面做得安静一点、耐看一点——
+          留白多一点，动效慢一点，颜色不要那么吵。
+        </p>
+        <p>
+          这个小站算是一个练习，也是一个收纳盒：写过的文章、循环的歌、看过的番，
+          都放在这里。不追热点，也不打算做成什么大产品。
+        </p>
+      </section>
+
+      <section class="block" data-reveal>
+        <h2>喜欢的东西</h2>
+        <ul class="favorites">
+          {favorites.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <p>
+          音乐和动漫占了生活里很大一块，所以单独做了
+          <a href="/hobbies">爱好页</a>，歌可以点开直接听。
+        </p>
+      </section>
+
+      <section class="block" data-reveal>
+        <h2>关于这个站</h2>
+        <p>
+          用 Astro 搭建，纯静态，没有后端，也没有评论和统计。
+          文章直接写在 Markdown 文件里，改完重新构建就发布了。
+        </p>
+        <p class="tech-line">
+          <span>Astro</span><span>TypeScript</span><span>Tailwind CSS</span><span>Markdown</span>
+        </p>
+      </section>
+
+      <section class="block" data-reveal>
+        <h2>联系我</h2>
+        <p>想聊点什么，或者只是想打个招呼，都可以从这里找到我。</p>
+        <div class="contact-list">
+          {site.socials.map((s) => (
+            <a href={s.href} target="_blank" rel="noreferrer">
+              <span>{s.label}</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-head {
+    padding-top: clamp(120px, 18vh, 180px);
+    padding-bottom: clamp(36px, 6vw, 60px);
+  }
+
+  .about-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 9vw, 108px);
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    margin-top: 14px;
+  }
+
+  .about-lead {
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--color-ink-2);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(36px, 6vw, 80px);
+    align-items: start;
+    border-top: 1px solid var(--color-line);
+    padding-top: clamp(36px, 6vw, 56px);
+  }
+
+  .about-aside {
+    position: sticky;
+    top: 110px;
+  }
+
+  .portrait {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    aspect-ratio: 3 / 4;
+  }
+
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .portrait-note {
+    margin-top: 16px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--color-ink-3);
+    text-align: center;
+  }
+
+  .about-body {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 6vw, 60px);
+  }
+
+  .block h2 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .block h2::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-rose);
+  }
+
+  .block p {
+    font-size: 15px;
+    line-height: 2;
+    color: var(--color-ink-2);
+  }
+
+  .block p + p {
+    margin-top: 12px;
+  }
+
+  .block a {
+    color: var(--color-rose);
+    border-bottom: 1px solid rgba(227, 93, 106, 0.35);
+  }
+
+  .favorites {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    padding: 0;
+    margin-bottom: 16px;
+  }
+
+  .favorites li {
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-2);
+  }
+
+  .tech-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .tech-line span {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(227, 93, 106, 0.08);
+    color: var(--color-rose);
+  }
+
+  .contact-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .contact-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    color: var(--color-ink-2);
+    transition: all 0.3s;
+  }
+
+  .contact-list a:hover {
+    border-color: rgba(227, 93, 106, 0.4);
+    color: var(--color-rose);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 860px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .about-aside {
+      position: static;
+      max-width: 320px;
+    }
+  }
+</style>

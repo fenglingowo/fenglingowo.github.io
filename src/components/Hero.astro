@@ -1,0 +1,373 @@
+---
+import { site } from "../site.config";
+---
+
+<section class="hero" data-hero>
+  <div class="hero-media">
+    <img
+      src="/snap_full2.png"
+      alt="夕阳下的校园插画"
+      data-hero-media
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="hero-scrim hero-scrim--top" aria-hidden="true"></div>
+    <div class="hero-scrim hero-scrim--left" aria-hidden="true"></div>
+    <div class="hero-scrim hero-scrim--bottom" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero-inner wrap">
+    <div class="hero-top">
+      <p class="hero-kicker">PERSONAL SITE — 2026</p>
+      <h1 class="hero-title">
+        把喜欢的<br />
+        都收进来<span class="hero-dot">。</span>
+      </h1>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-intro">
+        <p class="hero-lede">
+          你好，我是{site.name}。<br />
+          这里放着写过的文章、循环的歌，和喜欢的动漫。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--solid" href="/blog">
+            看看文章
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="btn btn--ghost" href="/about">关于我</a>
+        </div>
+      </div>
+
+      <p class="hero-sign" aria-hidden="true">{site.name}</p>
+    </div>
+  </div>
+
+  <a class="scroll-hint" href="#intro" aria-label="向下浏览">
+    <span class="scroll-hint__text">SCROLL</span>
+    <span class="scroll-hint__line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    /* 文字配色由脚本根据头图亮度切换 */
+    --hero-fg: #ffffff;
+    --hero-fg-soft: rgba(255, 255, 255, 0.82);
+  }
+
+  :global(html[data-hero-ink="dark"]) .hero {
+    --hero-fg: #2b1d22;
+    --hero-fg-soft: rgba(43, 29, 34, 0.74);
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    transform: scale(1.04);
+    animation: hero-drift 26s ease-in-out infinite alternate;
+  }
+
+  @keyframes hero-drift {
+    from {
+      transform: scale(1.04) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.1) translate3d(-1.2%, -1.4%, 0);
+    }
+  }
+
+  /* 上下渐变：上方压住导航，下方过渡到页面底色 */
+  .hero-scrim {
+    position: absolute;
+    inset-inline: 0;
+  }
+
+  .hero-scrim--top {
+    top: 0;
+    height: 32vh;
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 249, 244, 0.42) 0%,
+      rgba(255, 249, 244, 0.14) 45%,
+      transparent 100%
+    );
+  }
+
+  .hero-scrim--bottom {
+    bottom: 0;
+    height: 46vh;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(255, 249, 244, 0.5) 62%,
+      var(--color-paper) 100%
+    );
+  }
+
+  /* 左侧柔光：让文字落在干净的底色上 */
+  .hero-scrim--left {
+    inset-block: 0;
+    left: 0;
+    width: 66%;
+    background: linear-gradient(
+      100deg,
+      rgba(255, 249, 244, 0.84) 0%,
+      rgba(255, 249, 244, 0.5) 34%,
+      rgba(255, 249, 244, 0.14) 58%,
+      transparent 78%
+    );
+  }
+
+  :global(html[data-hero-ink="light"]) .hero-scrim--left {
+    background: linear-gradient(
+      100deg,
+      rgba(28, 14, 20, 0.62) 0%,
+      rgba(28, 14, 20, 0.34) 36%,
+      transparent 74%
+    );
+  }
+
+  :global(html[data-hero-ink="light"]) .hero-scrim--top {
+    background: linear-gradient(
+      to bottom,
+      rgba(30, 16, 22, 0.34) 0%,
+      rgba(30, 16, 22, 0.12) 45%,
+      transparent 100%
+    );
+  }
+
+  .hero-inner {
+    position: relative;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: clamp(96px, 14vh, 150px);
+    padding-bottom: clamp(64px, 10vh, 96px);
+    transform: translateY(calc(var(--hero-progress, 0) * -54px));
+    opacity: calc(1 - var(--hero-progress, 0) * 0.85);
+  }
+
+  .hero-top,
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+
+  .hero-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .hero-kicker {
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    color: var(--hero-fg);
+    opacity: 0.66;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--hero-fg);
+    font-size: clamp(46px, 8.2vw, 108px);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 26px rgba(255, 249, 244, 0.45);
+  }
+
+  :global(html[data-hero-ink="dark"]) .hero-title {
+    text-shadow: 0 2px 30px rgba(255, 255, 255, 0.55);
+  }
+
+  .hero-dot {
+    color: var(--color-rose);
+    text-shadow: none;
+  }
+
+  .hero-lede {
+    color: var(--hero-fg);
+    opacity: 0.82;
+    font-size: clamp(14px, 1.5vw, 16px);
+    line-height: 1.95;
+    letter-spacing: 0.04em;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    transition:
+      transform 0.4s var(--ease-out-soft),
+      box-shadow 0.4s var(--ease-out-soft),
+      background-color 0.4s;
+  }
+
+  .btn--solid {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow: 0 16px 34px -18px rgba(43, 29, 34, 0.75);
+  }
+
+  .btn--solid:hover {
+    transform: translateY(-3px);
+    background: var(--color-rose);
+    box-shadow: 0 20px 40px -18px rgba(227, 93, 106, 0.7);
+  }
+
+  .btn--ghost {
+    border: 1px solid currentColor;
+    color: var(--hero-fg);
+    opacity: 0.8;
+  }
+
+  .btn--ghost:hover {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+
+  /* 首屏文字依次入场 */
+  .hero-kicker {
+    animation: hero-in 0.9s var(--ease-out-soft) 0.1s both;
+  }
+
+  .hero-title {
+    animation: hero-in 1.1s var(--ease-out-soft) 0.2s both;
+  }
+
+  .hero-lede {
+    animation: hero-in 1s var(--ease-out-soft) 0.5s both;
+  }
+
+  .hero-actions {
+    animation: hero-in 1s var(--ease-out-soft) 0.62s both;
+  }
+
+  .scroll-hint {
+    animation: hero-fade 1.2s var(--ease-out-soft) 1s both;
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .hero-sign {
+    animation: hero-fade 1.4s var(--ease-out-soft) 0.85s both;
+    font-family: var(--font-display);
+    font-size: clamp(38px, 6vw, 76px);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    transform: rotate(-4deg);
+    background: linear-gradient(120deg, var(--color-rose), var(--color-amber));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(255, 249, 244, 0.6));
+    user-select: none;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--hero-fg-soft);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+  }
+
+  .scroll-hint__line {
+    width: 1px;
+    height: 34px;
+    background: currentColor;
+    transform-origin: top;
+    animation: scroll-hint 2.4s ease-in-out infinite;
+  }
+
+  @keyframes scroll-hint {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+      opacity: 0.35;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 0.9;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero-media img {
+      object-position: 64% 38%;
+    }
+
+    .hero-scrim--left {
+      width: 92%;
+    }
+
+    .hero-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+
+    .hero-sign {
+      align-self: flex-end;
+    }
+
+    .scroll-hint {
+      display: none;
+    }
+  }
+</style>

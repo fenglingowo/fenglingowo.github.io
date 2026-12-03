@@ -1,0 +1,164 @@
+---
+import { site } from "../site.config";
+
+// 当前路径，用来给导航项加选中态
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === "/" ? path === "/" : path.startsWith(href);
+---
+
+<header class="site-nav" data-nav>
+  <a class="brand" href="/" aria-label={site.name + " 首页"}>
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">{site.name}</span>
+  </a>
+
+  <nav class="nav-links" aria-label="主导航">
+    {site.nav.map((item) => (
+      <a
+        href={item.href}
+        class:list={["nav-link", { "is-active": isActive(item.href) }]}
+        aria-current={isActive(item.href) ? "page" : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+
+  <div class="nav-tools">
+    <a class="icon-btn" href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub 主页">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 2.5-.34c.85 0 1.71.12 2.5.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.01 10.01 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z" />
+      </svg>
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px clamp(16px, 4vw, 40px);
+    color: var(--color-ink);
+    transition:
+      color 0.5s var(--ease-out-soft),
+      background-color 0.5s var(--ease-out-soft),
+      backdrop-filter 0.5s var(--ease-out-soft),
+      padding 0.5s var(--ease-out-soft);
+  }
+
+  /* 首屏时由头图亮度决定文字颜色 */
+  :global(html[data-hero-ink="light"]) .site-nav:not(.is-scrolled) {
+    color: #fff;
+    text-shadow: 0 1px 12px rgba(60, 20, 30, 0.35);
+  }
+
+  /* 滚动后变成磨砂条 */
+  .site-nav.is-scrolled {
+    padding-block: 12px;
+    background: rgba(255, 249, 244, 0.72);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-bottom: 1px solid rgba(241, 222, 213, 0.8);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--color-rose), var(--color-amber));
+    box-shadow: 0 0 0 4px rgba(227, 93, 106, 0.12);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2.4vw, 26px);
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .nav-link {
+    position: relative;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    padding: 6px 2px;
+    opacity: 0.72;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  .nav-link:hover {
+    opacity: 1;
+  }
+
+  .nav-link.is-active {
+    opacity: 1;
+    color: var(--color-rose);
+  }
+
+  .nav-link.is-active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+
+  .nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.5;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+
+  .icon-btn:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 640px) {
+    .brand {
+      font-size: 15px;
+      gap: 7px;
+    }
+    .nav-links {
+      gap: 13px;
+    }
+    .nav-link {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+    }
+  }
+</style>

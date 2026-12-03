@@ -1,0 +1,333 @@
+/* 音乐播放器样式（全局类名，供 React 组件使用） */
+.player {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 266px;
+  gap: clamp(24px, 4vw, 48px);
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(241, 222, 213, 0.9);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(14px);
+}
+
+.player-art {
+  position: relative;
+}
+
+.player-cover {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 26px 50px -28px rgba(90, 40, 55, 0.7);
+}
+
+.player-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease-out-soft);
+}
+
+.player-cover.is-playing img {
+  animation: cover-breathe 8s ease-in-out infinite;
+}
+
+@keyframes cover-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.player-art-glow {
+  position: absolute;
+  inset: 18px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, rgba(227, 93, 106, 0.55), rgba(244, 181, 68, 0.5));
+  filter: blur(38px);
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.player-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.player-label {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--color-ink-3);
+}
+
+.player-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.6vw, 30px);
+  letter-spacing: 0.03em;
+  margin-top: 10px;
+}
+
+.player-artist {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--color-ink-3);
+}
+
+/* 歌词 */
+.player-lyrics {
+  position: relative;
+  height: 196px;
+  margin-top: 20px;
+  margin-bottom: 6px;
+  padding-block: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+}
+
+.player-lyrics::-webkit-scrollbar {
+  display: none;
+}
+
+.lyric-line {
+  font-size: 14px;
+  line-height: 2.1;
+  color: var(--color-ink-3);
+  transition: color 0.4s, transform 0.4s, font-size 0.4s;
+  padding-block: 2px;
+}
+
+.lyric-line.is-active {
+  color: var(--color-rose);
+  font-size: 15.5px;
+  font-weight: 600;
+  transform: translateX(6px);
+}
+
+.lyric-empty {
+  font-size: 13px;
+  color: var(--color-ink-3);
+  padding-top: 40px;
+}
+
+/* 进度条 */
+.player-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 11px;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-progress input[type="range"] {
+  flex: 1;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-rose) 0%,
+    var(--color-rose) var(--progress, 0%),
+    rgba(43, 29, 34, 0.12) var(--progress, 0%),
+    rgba(43, 29, 34, 0.12) 100%
+  );
+  cursor: pointer;
+}
+
+.player-progress input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-rose);
+  box-shadow: 0 0 0 4px rgba(227, 93, 106, 0.16);
+}
+
+.player-progress input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-rose);
+}
+
+/* 控制按钮 */
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.ctrl {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.ctrl:hover {
+  color: var(--color-rose);
+  border-color: rgba(227, 93, 106, 0.4);
+  transform: translateY(-2px);
+}
+
+.ctrl--play {
+  width: 54px;
+  height: 54px;
+  border: none;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 0 16px 30px -16px rgba(43, 29, 34, 0.8);
+}
+
+.ctrl--play:hover {
+  background: var(--color-rose);
+  color: #fff;
+}
+
+.ctrl--play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.player-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--color-ink-3);
+}
+
+.player-volume input[type="range"] {
+  width: 74px;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(43, 29, 34, 0.14);
+  cursor: pointer;
+}
+
+.player-volume input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-ink-2);
+}
+
+.player-error {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-rose);
+}
+
+/* 列表 */
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  list-style: none;
+  padding: 2px 0 2px 22px;
+  margin: 0;
+  border-left: 1px dashed var(--color-line);
+  align-content: start;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-ink-2);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.track:hover {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.track.is-current {
+  color: var(--color-rose);
+}
+
+.track.is-empty {
+  color: var(--color-ink-3);
+  opacity: 0.65;
+}
+
+.track-no {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.track-name {
+  font-size: 13px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-artist {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+@media (max-width: 1080px) {
+  .player {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .player-list {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    padding: 18px 0 0;
+    border-left: none;
+    border-top: 1px dashed var(--color-line);
+  }
+}
+
+@media (max-width: 860px) {
+  .player {
+    grid-template-columns: 1fr;
+  }
+
+  .player-art {
+    max-width: 300px;
+  }
+
+  .player-list {
+    grid-template-columns: 1fr;
+  }
+
+  .player-volume {
+    display: none;
+  }
+}
