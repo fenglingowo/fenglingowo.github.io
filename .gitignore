@@ -14,6 +14,9 @@ Thumbs.db
 # 本地笔记，不随仓库发布
 提示词.txt
 
+# 本地预览截图
+preview/
+
 # 日志与临时文件
 *.log
 npm-debug.log*
