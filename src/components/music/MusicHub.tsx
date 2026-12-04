@@ -1,15 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { favorites, playlists, tracks, type Playlist } from "../../data/playlist";
+import { defaultVolume, favorites, playlists, tracks, type Playlist } from "../../data/playlist";
 import CompactPlayer from "./CompactPlayer";
 import FavoritesCard from "./FavoritesCard";
 import PlaylistList from "./PlaylistList";
 import "./music.css";
 
 const PLAYLIST_STORAGE_KEY = "music-playlist-id";
+const VOLUME_STORAGE_KEY = "music-volume";
 const DEFAULT_PLAYLIST = playlists[0];
+
+/** 记住用户拖动后的音量；隐私模式下失败也不影响播放 */
+function rememberVolume(value: number): void {
+  try {
+    localStorage.setItem(VOLUME_STORAGE_KEY, String(value));
+  } catch {
+    // 存不了就只在本次页面会话里生效
+  }
+}
 
 export default function MusicHub() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const lastVolumeRef = useRef(defaultVolume);
 
   const [queue, setQueue] = useState(DEFAULT_PLAYLIST.tracks);
   const [queueId, setQueueId] = useState(DEFAULT_PLAYLIST.id);
@@ -18,6 +29,8 @@ export default function MusicHub() {
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [volume, setVolume] = useState(defaultVolume);
+  const [muted, setMuted] = useState(false);
   const [openId, setOpenId] = useState<string | null>(DEFAULT_PLAYLIST.id);
 
   const track = queue[index] ?? queue[0] ?? tracks[0];
@@ -28,6 +41,20 @@ export default function MusicHub() {
     const audio = document.querySelector<HTMLAudioElement>("[data-global-audio]");
     if (!audio) return;
     audioRef.current = audio;
+
+    // 音量：优先用上次拖动的值，没有就用 defaultVolume
+    let storedVolume = defaultVolume;
+    try {
+      const raw = localStorage.getItem(VOLUME_STORAGE_KEY);
+      const parsed = raw === null ? Number.NaN : Number(raw);
+      if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) storedVolume = parsed;
+    } catch {
+      // 隐私模式读不到 localStorage 时用默认音量
+    }
+    audio.volume = storedVolume;
+    lastVolumeRef.current = storedVolume > 0 ? storedVolume : defaultVolume;
+    setVolume(storedVolume);
+    setMuted(audio.muted);
 
     const matched = audio.src
       ? tracks.find(
@@ -190,6 +217,40 @@ export default function MusicHub() {
     setCurrent(value);
   };
 
+  const changeVolume = (value: number) => {
+    const next = Math.min(1, Math.max(0, value));
+    const audio = audioRef.current;
+
+    setVolume(next);
+    setMuted(false);
+    if (next > 0) lastVolumeRef.current = next;
+
+    if (audio) {
+      audio.volume = next;
+      audio.muted = false;
+    }
+    rememberVolume(next);
+  };
+
+  const toggleMute = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (audio.muted || volume === 0) {
+      const restored = lastVolumeRef.current > 0 ? lastVolumeRef.current : defaultVolume;
+      audio.muted = false;
+      audio.volume = restored;
+      setMuted(false);
+      setVolume(restored);
+      rememberVolume(restored);
+      return;
+    }
+
+    lastVolumeRef.current = audio.volume;
+    audio.muted = true;
+    setMuted(true);
+  };
+
   const togglePlaylist = (id: string) => {
     setOpenId((previous) => (previous === id ? null : id));
   };
@@ -204,10 +265,14 @@ export default function MusicHub() {
           current={current}
           duration={duration}
           failed={failed}
+          volume={volume}
+          muted={muted}
           onToggle={() => void togglePlay()}
           onPrev={() => step(-1)}
           onNext={() => step(1)}
           onSeek={seek}
+          onVolume={changeVolume}
+          onMute={toggleMute}
         />
         <FavoritesCard favorites={favorites} />
       </div>

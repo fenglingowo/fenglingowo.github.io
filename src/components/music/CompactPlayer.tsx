@@ -8,10 +8,14 @@ interface Props {
   current: number;
   duration: number;
   failed: boolean;
+  volume: number;
+  muted: boolean;
   onToggle: () => void;
   onPrev: () => void;
   onNext: () => void;
   onSeek: (value: number) => void;
+  onVolume: (value: number) => void;
+  onMute: () => void;
 }
 
 function formatTime(value: number): string {
@@ -28,13 +32,18 @@ export default function CompactPlayer({
   current,
   duration,
   failed,
+  volume,
+  muted,
   onToggle,
   onPrev,
   onNext,
   onSeek,
+  onVolume,
+  onMute,
 }: Props) {
   const playable = Boolean(track.src);
   const progress = duration ? Math.min((current / duration) * 100, 100) : 0;
+  const silent = muted || volume === 0;
 
   return (
     <section className="compact-player" aria-label="音乐播放器">
@@ -99,7 +108,37 @@ export default function CompactPlayer({
             </svg>
           </button>
 
-          <span className="cp-hint">{playable ? "跟随当前歌单切歌" : "音源待添加"}</span>
+          <div className="cp-volume">
+            <button
+              type="button"
+              className="cp-mute"
+              onClick={onMute}
+              aria-label={silent ? "取消静音" : "静音"}
+              title={silent ? "取消静音" : "静音"}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <path d="M4 10v4h3l4 3V7l-4 3H4Z" strokeLinecap="round" strokeLinejoin="round" />
+                {silent ? (
+                  <path d="m16 9 5 6M21 9l-5 6" strokeLinecap="round" />
+                ) : (
+                  <>
+                    <path d="M16.5 8.5a5 5 0 0 1 0 7" strokeLinecap="round" />
+                    <path d="M19 6a8 8 0 0 1 0 12" strokeLinecap="round" />
+                  </>
+                )}
+              </svg>
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={volume}
+              onChange={(event) => onVolume(Number(event.target.value))}
+              style={{ "--volume": `${volume * 100}%` } as CSSProperties}
+              aria-label="音量"
+            />
+          </div>
         </div>
 
         {failed && <p className="cp-error">音频加载失败了，检查一下文件路径。</p>}

@@ -83,6 +83,9 @@ export const playlists: Playlist[] = [
   },
 ];
 
+/** 默认音量（0-1）：首次访问时使用；用户拖动后以浏览器记住的音量为准 */
+export const defaultVolume = 0.7;
+
 /** 喜欢的曲风和音乐人：占位内容，之后直接改这里 */
 export const favorites: MusicFavorites = {
   genres: ["城市流行", "日系摇滚", "电子", "Lo-fi", "民谣"],

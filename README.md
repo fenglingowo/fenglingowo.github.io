@@ -97,6 +97,7 @@ npm run dev
 - [ ] 首页头图正常显示，标题文字是深色（说明头图取色脚本跑通了）
 - [ ] 导航「文章」能进列表，点一篇能进详情
 - [ ] 「爱好」页点播放键能播放，歌单封面能展开、点曲目会切到对应歌单
+- [ ] 音量滑块和静音键正常，刷新后音量保持
 - [ ] 播放后切到其他页面，音乐不中断，右下角出现迷你控制条
 - [ ] 「关于」页图片和文字都正常
 - [ ] `npm run build` 成功，生成 7 个页面
@@ -130,7 +131,7 @@ npm run dev
 │  │  ├─ Hero.astro           # 首屏：头图、大标题、签名、入场动画
 │  │  └─ music/
 │  │     ├─ MusicHub.tsx      # 音乐模块状态与布局
-│  │     ├─ CompactPlayer.tsx # 小播放器（切歌 / 进度）
+│  │     ├─ CompactPlayer.tsx # 小播放器（切歌 / 进度 / 音量）
 │  │     ├─ PlaylistList.tsx  # 可展开歌单
 │  │     ├─ FavoritesCard.tsx # 喜欢的曲风 / 音乐人
 │  │     └─ music.css
@@ -253,6 +254,16 @@ export const favorites = {
 
 > 当前 3 个歌单的名称、介绍、封面，以及 `favorites` 都是占位内容。
 
+#### 3.3 改默认音量
+
+改 `src/data/playlist.ts` 顶部的 `defaultVolume`（范围 0–1）：
+
+```ts
+export const defaultVolume = 0.7;
+```
+
+播放器右下角有喇叭键（静音/恢复）和音量滑块。用户拖动后的音量存在浏览器 `localStorage` 的 `music-volume` 里，所以改 `defaultVolume` 只影响第一次访问（或清过站点数据）的访客。
+
 ### 4. 新增一部追番
 
 打开 `src/pages/hobbies.astro`，改顶部的 `anime` 数组：
@@ -291,7 +302,7 @@ Tailwind 4 会根据这些变量生成 `bg-paper`、`text-ink` 这类工具类�
 ## 七、交互与动效说明（改之前先看）
 
 - **页面转场**：`BaseLayout.astro` 里用了 Astro 的 `ClientRouter`，路由切换是淡入淡出；所有页面初始化逻辑都挂在 `astro:page-load` 事件上（`src/scripts/ui.ts`）。
-- **音乐模块**：`MusicHub.tsx` 管理小播放器、三个可展开歌单和喜好区；点歌单封面展开曲目，点曲目会把播放队列切到该歌单。
+- **音乐模块**：`MusicHub.tsx` 管理小播放器（含音量/静音）、三个可展开歌单和喜好区；点歌单封面展开曲目，点曲目会把播放队列切到该歌单。
 - **音乐持续播放**：`BaseLayout.astro` 里的 `<audio data-global-audio transition:persist>` 是全站唯一的音频元素，`transition:persist` 让 ClientRouter 切页时保留它；`MusicHub.tsx` 负责模块状态与界面，离开页面不会暂停。非「爱好」页右下角会出现迷你控制条（`ui.ts` 的 `initMiniPlayer`）。
 - **首屏入场**：`Hero.astro` 里用纯 CSS 关键帧依次淡入（kicker → 标题 → 文案 → 按钮 → 签名）。
 - **滚动入场**：给元素加 `data-reveal` 即可，`ui.ts` 用 IntersectionObserver 加 `.is-visible`。
