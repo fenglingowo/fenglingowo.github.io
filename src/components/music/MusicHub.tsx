@@ -34,7 +34,8 @@ export default function MusicHub() {
   const [openId, setOpenId] = useState<string | null>(DEFAULT_PLAYLIST.id);
 
   const track = queue[index] ?? queue[0] ?? tracks[0];
-  const playlistName = playlists.find((item) => item.id === queueId)?.name ?? DEFAULT_PLAYLIST.name;
+  const currentPlaylist = playlists.find((item) => item.id === queueId) ?? DEFAULT_PLAYLIST;
+  const playlistName = currentPlaylist.name;
 
   // 挂载时连接布局里的全局音频，切页回来恢复曲目与进度
   useEffect(() => {
@@ -260,6 +261,7 @@ export default function MusicHub() {
       <div className="music-top">
         <CompactPlayer
           track={track}
+          cover={currentPlaylist.cover}
           playlistName={playlistName}
           playing={playing}
           current={current}

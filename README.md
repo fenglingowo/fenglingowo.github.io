@@ -213,9 +213,10 @@ draft: false
   title: "歌名",
   artist: "歌手",
   src: "/music/song-02.mp3",     // 留 null 就是占位曲目，点了不会播放
-  cover: "/member_full-1.png",   // 封面图，任意 public 下的图片
 }
 ```
+
+曲目不再单独配封面，播放器会直接使用当前歌单的 `cover`；换封面只改 `playlists` 里的 `cover`。
 
 3. 把这首歌的 `id` 加进 `playlists` 里对应歌单的 `pick(...)` 参数，例如：
 
@@ -252,7 +253,7 @@ export const favorites = {
 };
 ```
 
-> 歌单封面目前复用站点插画，可以之后再换成专辑/歌单封面；曲风和音乐人直接改上面的 `favorites`。
+> 播放器只显示两张歌单封面：jpop/anisong 用 `/image_1796401746092.png`，摇滚用 `/snap_full2.png`。换封面改 `playlists` 里的 `cover` 即可；曲风和音乐人直接改上面的 `favorites`。
 
 #### 3.3 改默认音量
 

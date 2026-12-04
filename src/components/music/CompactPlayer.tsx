@@ -3,6 +3,7 @@ import type { Track } from "../../data/playlist";
 
 interface Props {
   track: Track;
+  cover: string;
   playlistName: string;
   playing: boolean;
   current: number;
@@ -27,6 +28,7 @@ function formatTime(value: number): string {
 
 export default function CompactPlayer({
   track,
+  cover,
   playlistName,
   playing,
   current,
@@ -48,7 +50,7 @@ export default function CompactPlayer({
   return (
     <section className="compact-player" aria-label="音乐播放器">
       <div className={`cp-cover${playing ? " is-playing" : ""}`}>
-        <img src={track.cover} alt={`${track.title} 封面`} />
+        <img src={cover} alt={`${track.title} 封面`} />
         <span className="cp-cover-glow" aria-hidden="true" />
       </div>
 

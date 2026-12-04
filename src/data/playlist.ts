@@ -4,14 +4,13 @@ export interface Track {
   artist: string;
   /** 音频地址，留空表示占位曲目 */
   src: string | null;
-  cover: string;
 }
 
 export interface Playlist {
   id: string;
   name: string;
   description: string;
-  /** 歌单封面 */
+  /** 歌单封面，播放器也直接使用当前歌单的封面 */
   cover: string;
   tracks: Track[];
 }
@@ -23,6 +22,7 @@ export interface MusicFavorites {
 
 /**
  * 曲目库：目前 10 首都有音源。
+ * 曲目不再单独配封面，播放器统一显示所属歌单的封面。
  * 加歌时把音频放进 public/music/，再补上 src 即可。
  */
 export const tracks: Track[] = [
@@ -31,70 +31,60 @@ export const tracks: Track[] = [
     title: "所以我放弃了音乐",
     artist: "ヨルシカ",
     src: "/music/所以我放弃了音乐.mp3",
-    cover: "/member_full-1.png",
   },
   {
     id: "mygo-shi-chaoban",
     title: "诗超绊",
     artist: "mygo",
     src: "/music/诗超绊.mp3",
-    cover: "/member_full-2.png",
   },
   {
     id: "zutomayo-usojanai",
     title: "嘘じゃない",
     artist: "真夜中",
     src: "/music/嘘じゃない.mp3",
-    cover: "/member_full-3.png",
   },
   {
     id: "mygo-moudoku",
     title: "猛独",
     artist: "mygo",
     src: "/music/猛独侵袭.mp3",
-    cover: "/member_full-4.png",
   },
   {
     id: "millsage-odd-dice",
     title: "odd dice",
     artist: "millsage",
     src: "/music/Odd Dice.m4a",
-    cover: "/snap_full.png",
   },
   {
     id: "pushin-majo",
-    title: "魔女与折纸",
+    title: "魔女与齿轮",
     artist: "普信主义",
-    src: "/music/魔女与折纸.mp3",
-    cover: "/snap_full-1.png",
+    src: "/music/魔女与齿轮.mp3",
   },
   {
     id: "seishin-rock",
     title: "摇滚永不停歇",
     artist: "神圣放逐乐队",
     src: "/music/摇滚永不停歇.mp3",
-    cover: "/snap_full2.png",
   },
   {
     id: "xiaoxuesheng",
     title: "小学生",
     artist: "指错",
     src: "/music/xiaoxuesheng.mp3",
-    cover: "/member_full4.png",
   },
   {
     id: "topkingcream-kingyo",
-    title: "金鱼",
+    title: "金鱼坏天气",
     artist: "TopKingCream",
     src: "/music/金鱼坏天气.mp3",
-    cover: "/member_full.png",
   },
   {
     id: "ian-yi-joshikousei",
     title: "女子高中生神隐事件",
     artist: "伊恩一",
     src: "/music/女子高中生神隐事件.mp3",
-    cover: "/member_full-2.png",
   },
 ];
 
@@ -118,7 +108,7 @@ export const playlists: Playlist[] = [
     id: "loop",
     name: "jpop/anisong",
     description: "一些大众的喜欢的。",
-    cover: "/member_full4.png",
+    cover: "/image_1796401746092.png",
     tracks: pick("yorushika-music", "mygo-shi-chaoban", "zutomayo-usojanai", "mygo-moudoku"),
   },
   {
