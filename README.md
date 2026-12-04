@@ -97,6 +97,7 @@ npm run dev
 - [ ] 首页头图正常显示，标题文字是深色（说明头图取色脚本跑通了）
 - [ ] 导航「文章」能进列表，点一篇能进详情
 - [ ] 「爱好」页点播放键，进度条会走、歌词会高亮
+- [ ] 播放后切到其他页面，音乐不中断，右下角出现迷你控制条
 - [ ] 「关于」页图片和文字都正常
 - [ ] `npm run build` 成功，生成 7 个页面
 
@@ -136,7 +137,7 @@ npm run dev
 │  │  └─ blog/*.md            # 文章，文件名就是 URL
 │  ├─ content.config.ts       # 文章字段定义（frontmatter schema）
 │  ├─ data/playlist.ts        # 歌单数据
-│  ├─ layouts/BaseLayout.astro# HTML 骨架、ClientRouter、全局样式引入
+│  ├─ layouts/BaseLayout.astro# HTML 骨架、ClientRouter、全局音频、迷你播放条
 │  ├─ pages/
 │  │  ├─ index.astro          # 首页
 │  │  ├─ about.astro          # 关于
@@ -144,7 +145,7 @@ npm run dev
 │  │  └─ blog/
 │  │     ├─ index.astro       # 文章列表 + 标签筛选
 │  │     └─ [slug].astro      # 文章详情 + 上下篇
-│  ├─ scripts/ui.ts           # 滚动入场、导航状态、头图取色、标签筛选
+│  ├─ scripts/ui.ts           # 滚动入场、导航状态、头图取色、标签筛选、迷你播放条
 │  ├─ styles/global.css       # 主题变量、正文排版、通用类
 │  ├─ site.config.ts          # 站点名 / 导航 / 社交链接
 │  └─ utils/date.ts
@@ -263,6 +264,7 @@ Tailwind 4 会根据这些变量生成 `bg-paper`、`text-ink` 这类工具类�
 ## 七、交互与动效说明（改之前先看）
 
 - **页面转场**：`BaseLayout.astro` 里用了 Astro 的 `ClientRouter`，路由切换是淡入淡出；所有页面初始化逻辑都挂在 `astro:page-load` 事件上（`src/scripts/ui.ts`）。
+- **音乐持续播放**：`BaseLayout.astro` 里的 `<audio data-global-audio transition:persist>` 是全站唯一的音频元素，`transition:persist` 让 ClientRouter 切页时保留它；`MusicPlayer.tsx` 只负责界面，离开页面不会暂停。非「爱好」页右下角会出现迷你控制条（`ui.ts` 的 `initMiniPlayer`）。
 - **首屏入场**：`Hero.astro` 里用纯 CSS 关键帧依次淡入（kicker → 标题 → 文案 → 按钮 → 签名）。
 - **滚动入场**：给元素加 `data-reveal` 即可，`ui.ts` 用 IntersectionObserver 加 `.is-visible`。
 - **滚动视差**：首屏随滚动上移淡出，靠 `--hero-progress` 变量，在 `ui.ts` 的 `initHeroScroll` 里算。
@@ -314,7 +316,7 @@ base: '/<仓库名>',
 - [ ] 歌词文件是格式占位，需要换成真歌词
 - [ ] 六部追番是示例数据
 - [ ] 图片未压缩（头图 3.9MB，全站约 35MB），移动端首屏偏慢
-- [ ] 播放器只在爱好页，切页会停止
+- [x] 播放器已支持全站持续播放，切页不中断（非爱好页显示迷你控制条）
 - [ ] GitHub 仓库未创建、未推送、未部署
 
 ### 已明确不做

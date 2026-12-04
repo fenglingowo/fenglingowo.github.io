@@ -32,8 +32,140 @@ const pageTitle = title ? `${title} · ${site.name}` : site.title;
       <slot />
     </main>
     <Footer />
+
+    <!-- 全站唯一的音频元素：transition:persist 让它在切页时不被销毁，音乐因此不会中断 -->
+    <audio data-global-audio transition:persist preload="metadata"></audio>
+
+    <!-- 离开「爱好」页后出现的迷你控制条，可暂停/继续并跳回播放器 -->
+    <div class="mini-player" data-mini-player hidden>
+      <button class="mini-toggle" type="button" data-mini-toggle aria-label="播放">
+        <svg class="mini-icon mini-icon--play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l11-6.5-11-6.5Z" />
+        </svg>
+        <svg class="mini-icon mini-icon--pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+        </svg>
+      </button>
+      <div class="mini-info">
+        <span class="mini-title" data-mini-title></span>
+        <span class="mini-artist" data-mini-artist></span>
+      </div>
+      <a class="mini-open" href="/hobbies#music">播放器</a>
+    </div>
+
     <script>
       import "../scripts/ui";
     </script>
   </body>
 </html>
+
+<style>
+  /* 迷你播放条：只在离开「爱好」页且已经选过曲目时出现 */
+  .mini-player {
+    position: fixed;
+    right: clamp(14px, 3vw, 26px);
+    bottom: clamp(14px, 3vw, 26px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(330px, calc(100vw - 28px));
+    padding: 9px 14px 9px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(241, 222, 213, 0.9);
+    background: rgba(255, 249, 244, 0.86);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(16px) saturate(140%);
+    animation: mini-in 0.4s var(--ease-out-soft) both;
+  }
+
+  .mini-player[hidden] {
+    display: none;
+  }
+
+  @keyframes mini-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .mini-toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s;
+  }
+
+  .mini-toggle:hover {
+    background: var(--color-rose);
+    color: #fff;
+  }
+
+  .mini-toggle .mini-icon--pause {
+    display: none;
+  }
+
+  .mini-toggle.is-playing .mini-icon--play {
+    display: none;
+  }
+
+  .mini-toggle.is-playing .mini-icon--pause {
+    display: block;
+  }
+
+  .mini-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .mini-title {
+    font-size: 13px;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-artist {
+    font-size: 11px;
+    color: var(--color-ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-open {
+    margin-left: auto;
+    flex: none;
+    font-size: 12px;
+    color: var(--color-rose);
+    opacity: 0.85;
+    transition: opacity 0.3s;
+  }
+
+  .mini-open:hover {
+    opacity: 1;
+  }
+
+  @media (max-width: 640px) {
+    .mini-player {
+      right: 14px;
+      bottom: 14px;
+      width: calc(100vw - 28px);
+    }
+  }
+</style>

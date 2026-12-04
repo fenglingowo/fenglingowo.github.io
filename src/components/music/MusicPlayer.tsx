@@ -45,58 +45,89 @@ export default function MusicPlayer() {
   const track = tracks[index];
   const playable = Boolean(track.src);
 
-  // 初始化音频对象
+  // 挂载时连接布局里的全局音频元素，实现跨页面持续播放
   useEffect(() => {
-    const audio = new Audio();
-    audio.preload = "metadata";
-    audio.volume = volume;
+    const audio = document.querySelector<HTMLAudioElement>("[data-global-audio]");
+    if (!audio) return;
     audioRef.current = audio;
+
+    // 从全局音频恢复状态：切页回来时曲目、进度、音量都还在
+    const matched = audio.src
+      ? tracks.findIndex(
+          (item) =>
+            item.src &&
+            new URL(item.src, window.location.href).pathname ===
+              new URL(audio.src).pathname,
+        )
+      : -1;
+    if (matched >= 0) setIndex(matched);
+    setPlaying(!audio.paused);
+    setCurrent(audio.currentTime || 0);
+    setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    setVolume(audio.volume);
 
     const onTime = () => setCurrent(audio.currentTime);
     const onMeta = () => setDuration(audio.duration || 0);
     const onEnded = () => setPlaying(false);
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
 
     audio.addEventListener("timeupdate", onTime);
     audio.addEventListener("loadedmetadata", onMeta);
     audio.addEventListener("ended", onEnded);
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
 
     return () => {
-      audio.pause();
+      // 只解除监听，不暂停：离开页面后音乐要继续播放
       audio.removeEventListener("timeupdate", onTime);
       audio.removeEventListener("loadedmetadata", onMeta);
       audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
       audioRef.current = null;
     };
     // 只在挂载时执行一次
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 切换曲目
-  useEffect(() => {
+  /** 切换曲目：直接操作全局音频，并把界面状态同步回来 */
+  const loadTrack = async (nextIndex: number, autoplay: boolean) => {
     const audio = audioRef.current;
+    const next = tracks[nextIndex];
     if (!audio) return;
 
+    setIndex(nextIndex);
     setCurrent(0);
     setDuration(0);
     setFailed(false);
 
-    if (!track.src) {
+    if (!next.src) {
       audio.pause();
       audio.removeAttribute("src");
+      audio.load();
       setPlaying(false);
       setLyrics([]);
       setActiveLine(-1);
       return;
     }
 
-    audio.src = track.src;
-    audio.load();
-    if (playing) {
-      void audio.play().catch(() => setFailed(true));
+    const target = new URL(next.src, window.location.href).href;
+    // 同一首歌不重复换源，避免切页回来时从头播放
+    if (audio.src !== target) {
+      audio.src = next.src;
+      audio.load();
     }
-    // playing 不放进依赖，避免每次播放状态变化都重载音频
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+
+    if (!autoplay) return;
+
+    try {
+      await audio.play();
+      setPlaying(true);
+    } catch {
+      setFailed(true);
+    }
+  };
 
   // 加载歌词
   useEffect(() => {
@@ -151,6 +182,12 @@ export default function MusicPlayer() {
       return;
     }
 
+    // 还没载入过音源时，先把当前曲目装进全局音频
+    if (!audio.src) {
+      await loadTrack(index, true);
+      return;
+    }
+
     try {
       await audio.play();
       setPlaying(true);
@@ -160,25 +197,13 @@ export default function MusicPlayer() {
     }
   };
 
-  const playAt = async (nextIndex: number) => {
-    const audio = audioRef.current;
-    const next = tracks[nextIndex];
-    setIndex(nextIndex);
-
-    if (!audio || !next.src) {
-      setPlaying(false);
-      return;
-    }
-
-    // 等待 effect 里换源后再播放
-    window.setTimeout(() => {
-      void audio.play().then(() => setPlaying(true)).catch(() => setFailed(true));
-    }, 60);
+  const playAt = (nextIndex: number) => {
+    void loadTrack(nextIndex, true);
   };
 
   const step = (delta: number) => {
     const nextIndex = (index + delta + tracks.length) % tracks.length;
-    void playAt(nextIndex);
+    playAt(nextIndex);
   };
 
   const onSeek = (value: number) => {

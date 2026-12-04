@@ -1,4 +1,6 @@
-// 全站交互脚本：滚动入场、导航状态、头图自动配色、首屏视差
+// 全站交互脚本：滚动入场、导航状态、头图自动配色、首屏视差、迷你播放条
+
+import { tracks } from "../data/playlist";
 
 const root = document.documentElement;
 
@@ -129,11 +131,74 @@ function initTagFilter(): void {
   });
 }
 
+/** 根据全局音频的当前地址找到对应曲目 */
+function findTrack(audio: HTMLAudioElement) {
+  if (!audio.src) return null;
+  const currentPath = new URL(audio.src).pathname;
+  return (
+    tracks.find(
+      (item) =>
+        item.src &&
+        new URL(item.src, window.location.href).pathname === currentPath,
+    ) ?? null
+  );
+}
+
+/**
+ * 迷你播放条：音频元素被 transition:persist 保留，切页后监听不重复绑定；
+ * 每次页面加载只替换同步函数，让控制条对应新页面的 DOM。
+ */
+function initMiniPlayer(): void {
+  const audio = document.querySelector<HTMLAudioElement>("[data-global-audio]");
+  const mini = document.querySelector<HTMLElement>("[data-mini-player]");
+  if (!audio || !mini) return;
+
+  const toggle = mini.querySelector<HTMLButtonElement>("[data-mini-toggle]");
+  const title = mini.querySelector<HTMLElement>("[data-mini-title]");
+  const artist = mini.querySelector<HTMLElement>("[data-mini-artist]");
+  // 「爱好」页有完整播放器，不需要迷你条
+  const hasFullPlayer = Boolean(document.querySelector("[data-full-player]"));
+
+  const sync = () => {
+    const track = findTrack(audio);
+    mini.hidden = !track || hasFullPlayer;
+    if (!track) return;
+
+    if (title) title.textContent = track.title;
+    if (artist) artist.textContent = track.artist;
+    toggle?.classList.toggle("is-playing", !audio.paused);
+    toggle?.setAttribute("aria-label", audio.paused ? "播放" : "暂停");
+  };
+
+  if (!audio.dataset.miniBound) {
+    audio.dataset.miniBound = "true";
+    const notify = () => window.__syncMiniPlayer?.();
+    audio.addEventListener("play", notify);
+    audio.addEventListener("pause", notify);
+    audio.addEventListener("loadedmetadata", notify);
+  }
+
+  window.__syncMiniPlayer = sync;
+
+  toggle?.addEventListener("click", () => {
+    if (audio.paused) {
+      void audio.play().catch(() => {
+        // 自动播放被浏览器拦截时保持静默
+      });
+    } else {
+      audio.pause();
+    }
+  });
+
+  sync();
+}
+
 function boot(): void {
   initReveal();
   initNav();
   initHeroScroll();
   initTagFilter();
+  initMiniPlayer();
   void initHeroInk();
 }
 
