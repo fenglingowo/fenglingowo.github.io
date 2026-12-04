@@ -278,31 +278,31 @@ Tailwind 4 会根据这些变量生成 `bg-paper`、`text-ink` 这类工具类�
 npm run build   # 产物在 dist/，纯静态
 ```
 
-### GitHub Pages（项目页）
+### 线上地址
 
-1. `astro.config.mjs` 里补上：
+- 站点：<https://fenglingowo.github.io/>
+- 仓库：<https://github.com/fenglingowo/fenglingowo.github.io>
+- 部署：GitHub Actions（`.github/workflows/deploy.yml`），push 到 `main` 自动构建并发布
 
-```js
-site: 'https://<用户名>.github.io',
-base: '/<仓库名>',
-```
+### GitHub Pages（已配置）
 
-2. 构建产物推到 `gh-pages` 分支，或用 GitHub Actions 自动构建。
-3. 项目根目录需要 `.nojekyll`（Astro 构建时可以用脚本生成，或手动放进 `public/`）。
+这是用户主页仓库（仓库名 `<用户名>.github.io`），`astro.config.mjs` 里只填了 `site`，不需要 `base`，所以页面里的 `/xxx.png` 绝对路径都能直接用。
 
-> 用了 `base` 之后，`public/` 里所有绝对路径引用（`/xxx.png`）也要跟着改成 `/仓库名/xxx.png`，或者改用 Astro 的 `import.meta.env.BASE_URL` 拼接，别漏。
+首次或重建仓库时：
 
-### 用户页 / 自定义域名
+1. 仓库 Settings → Pages → Source 选 **GitHub Actions**（也可以用 `gh api` 开启）；
+2. push 到 `main`，等 Actions 里的 `Deploy to GitHub Pages` 跑完；
+3. 访问 <https://fenglingowo.github.io/>。
 
-不需要 `base`，只填 `site` 即可。
+`public/.nojekyll` 已随构建一起发布，避免 Pages 走 Jekyll 处理。
+
+> 如果以后改成普通项目仓库（仓库名不是 `<用户名>.github.io`），需要给 `astro.config.mjs` 加 `base: '/<仓库名>'`，并把 `public/` 下所有 `/xxx.png`、`/music/...` 引用改成带 `base` 的路径（或用 `import.meta.env.BASE_URL` 拼）。
 
 ### Vercel / Cloudflare Pages
 
 - 构建命令：`npm run build`
 - 输出目录：`dist`
 - 不需要额外环境变量
-
-部署地址定下来后，把 `astro.config.mjs` 的 `site` 补上（现在故意留空）。
 
 ---
 
@@ -317,7 +317,7 @@ base: '/<仓库名>',
 - [ ] 六部追番是示例数据
 - [ ] 图片未压缩（头图 3.9MB，全站约 35MB），移动端首屏偏慢
 - [x] 播放器已支持全站持续播放，切页不中断（非爱好页显示迷你控制条）
-- [ ] GitHub 仓库未创建、未推送、未部署
+- [x] GitHub 仓库已推送，GitHub Pages 自动部署
 
 ### 已明确不做
 
