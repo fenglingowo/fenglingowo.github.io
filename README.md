@@ -14,9 +14,9 @@
 | 交互模块 | React（只在需要交互的地方挂载） | 19.3.x |
 | 样式 | Tailwind CSS 4（通过 `@tailwindcss/vite`） | 4.3.x |
 | 字体 | 霞鹜文楷（`lxgw-wenkai-webfont`，本地打包） | 1.7.0 |
-| 内容 | Markdown 内容集合 + LRC 歌词 | — |
+| 内容 | Markdown 内容集合 + 本地音频 | — |
 
-> React 只用于音乐播放器（`src/components/music/MusicPlayer.tsx`），其余页面是 Astro 组件 + 少量原生脚本，默认不加载框架运行时。
+> React 只用于音乐模块（`src/components/music/MusicHub.tsx`），其余页面是 Astro 组件 + 少量原生脚本，默认不加载框架运行时。
 
 ## 二、环境要求
 
@@ -96,7 +96,7 @@ npm run dev
 
 - [ ] 首页头图正常显示，标题文字是深色（说明头图取色脚本跑通了）
 - [ ] 导航「文章」能进列表，点一篇能进详情
-- [ ] 「爱好」页点播放键，进度条会走、歌词会高亮
+- [ ] 「爱好」页点播放键能播放，歌单封面能展开、点曲目会切到对应歌单
 - [ ] 播放后切到其他页面，音乐不中断，右下角出现迷你控制条
 - [ ] 「关于」页图片和文字都正常
 - [ ] `npm run build` 成功，生成 7 个页面
@@ -122,21 +122,22 @@ npm run dev
 │  ├─ *.png                   # 头图、人物图（目前未压缩，见「已知问题」）
 │  ├─ favicon.svg
 │  └─ music/
-│     ├─ xiaoxuesheng.mp3     # 唯一一首有音源的歌
-│     └─ lyrics/
-│        └─ xiaoxuesheng.lrc  # LRC 歌词
+│     └─ xiaoxuesheng.mp3     # 唯一一首有音源的歌
 ├─ src/
 │  ├─ components/
 │  │  ├─ Nav.astro            # 顶部导航（滚动后变磨砂条）
 │  │  ├─ Footer.astro
 │  │  ├─ Hero.astro           # 首屏：头图、大标题、签名、入场动画
 │  │  └─ music/
-│  │     ├─ MusicPlayer.tsx   # React 播放器（列表 / 歌词 / 进度 / 音量）
-│  │     └─ player.css
+│  │     ├─ MusicHub.tsx      # 音乐模块状态与布局
+│  │     ├─ CompactPlayer.tsx # 小播放器（切歌 / 进度）
+│  │     ├─ PlaylistList.tsx  # 可展开歌单
+│  │     ├─ FavoritesCard.tsx # 喜欢的曲风 / 音乐人
+│  │     └─ music.css
 │  ├─ content/
 │  │  └─ blog/*.md            # 文章，文件名就是 URL
 │  ├─ content.config.ts       # 文章字段定义（frontmatter schema）
-│  ├─ data/playlist.ts        # 歌单数据
+│  ├─ data/playlist.ts        # 曲目、歌单、喜好数据
 │  ├─ layouts/BaseLayout.astro# HTML 骨架、ClientRouter、全局音频、迷你播放条
 │  ├─ pages/
 │  │  ├─ index.astro          # 首页
@@ -203,8 +204,7 @@ draft: false
 ### 3. 新增一首歌
 
 1. 把音频放进 `public/music/`，例如 `public/music/song-02.mp3`
-2. 歌词放进 `public/music/lyrics/song-02.lrc`
-3. 在 `src/data/playlist.ts` 的数组里加一项：
+2. 在 `src/data/playlist.ts` 的 `tracks` 数组里加一项：
 
 ```ts
 {
@@ -213,18 +213,45 @@ draft: false
   artist: "歌手",
   src: "/music/song-02.mp3",     // 留 null 就是占位曲目，点了不会播放
   cover: "/member_full-1.png",   // 封面图，任意 public 下的图片
-  lyrics: "/music/lyrics/song-02.lrc",  // 没有歌词就写 null
 }
 ```
 
-LRC 格式（一句一行，时间标签是 `[分:秒.毫秒]`）：
+3. 把这首歌的 `id` 加进 `playlists` 里对应歌单的 `pick(...)` 参数，例如：
 
-```
-[00:00.00] 第一句
-[00:05.20] 第二句
+```ts
+tracks: pick("xiaoxuesheng", "song-02"),
 ```
 
-播放器会自动高亮当前句并滚动歌词。
+播放器没有歌词功能。点歌单封面展开曲目，点曲目会把播放队列切到该歌单；上一首/下一首只在该歌单内循环，并自动跳过没有音源的占位曲目。
+
+#### 3.1 新增 / 修改歌单
+
+改 `playlists` 数组里的一项：
+
+```ts
+{
+  id: "loop",
+  name: "循环播放",
+  description: "最近反复听的那几首。",
+  cover: "/member_full4.png",  // 任意 public 下的图片
+  tracks: pick("xiaoxuesheng", "track-02"),
+}
+```
+
+同一个曲目可以出现在多个歌单里；歌单的 `id` 不要重复。
+
+#### 3.2 改喜欢的曲风 / 音乐人
+
+改 `src/data/playlist.ts` 底部的 `favorites`：
+
+```ts
+export const favorites = {
+  genres: ["城市流行", "日系摇滚"],
+  artists: ["米津玄师", "宇多田光"],
+};
+```
+
+> 当前 3 个歌单的名称、介绍、封面，以及 `favorites` 都是占位内容。
 
 ### 4. 新增一部追番
 
@@ -264,7 +291,8 @@ Tailwind 4 会根据这些变量生成 `bg-paper`、`text-ink` 这类工具类�
 ## 七、交互与动效说明（改之前先看）
 
 - **页面转场**：`BaseLayout.astro` 里用了 Astro 的 `ClientRouter`，路由切换是淡入淡出；所有页面初始化逻辑都挂在 `astro:page-load` 事件上（`src/scripts/ui.ts`）。
-- **音乐持续播放**：`BaseLayout.astro` 里的 `<audio data-global-audio transition:persist>` 是全站唯一的音频元素，`transition:persist` 让 ClientRouter 切页时保留它；`MusicPlayer.tsx` 只负责界面，离开页面不会暂停。非「爱好」页右下角会出现迷你控制条（`ui.ts` 的 `initMiniPlayer`）。
+- **音乐模块**：`MusicHub.tsx` 管理小播放器、三个可展开歌单和喜好区；点歌单封面展开曲目，点曲目会把播放队列切到该歌单。
+- **音乐持续播放**：`BaseLayout.astro` 里的 `<audio data-global-audio transition:persist>` 是全站唯一的音频元素，`transition:persist` 让 ClientRouter 切页时保留它；`MusicHub.tsx` 负责模块状态与界面，离开页面不会暂停。非「爱好」页右下角会出现迷你控制条（`ui.ts` 的 `initMiniPlayer`）。
 - **首屏入场**：`Hero.astro` 里用纯 CSS 关键帧依次淡入（kicker → 标题 → 文案 → 按钮 → 签名）。
 - **滚动入场**：给元素加 `data-reveal` 即可，`ui.ts` 用 IntersectionObserver 加 `.is-visible`。
 - **滚动视差**：首屏随滚动上移淡出，靠 `--hero-progress` 变量，在 `ui.ts` 的 `initHeroScroll` 里算。
@@ -313,7 +341,7 @@ npm run build   # 产物在 dist/，纯静态
 - [ ] 站点名「祈星」、简介、社交链接都是占位，等你替换
 - [ ] 三篇文章是示例内容
 - [ ] 十首歌里只有《小学生的原创》有音源，其余 9 首是占位
-- [ ] 歌词文件是格式占位，需要换成真歌词
+- [ ] 三个歌单的名称、介绍、封面，以及「喜欢的」曲风/音乐人都是占位
 - [ ] 六部追番是示例数据
 - [ ] 图片未压缩（头图 3.9MB，全站约 35MB），移动端首屏偏慢
 - [x] 播放器已支持全站持续播放，切页不中断（非爱好页显示迷你控制条）

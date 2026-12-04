@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import MusicPlayer from "../components/music/MusicPlayer";
+import MusicHub from "../components/music/MusicHub";
 
 // 追番数据：先放示例，之后换成你真正在看的
 const anime = [
@@ -31,11 +31,11 @@ const anime = [
         <p class="kicker">MUSIC</p>
         <h2 class="section-title">歌单</h2>
       </div>
-      <p class="section-note">点播放就能听，歌词会跟着走。</p>
+      <p class="section-note">挑一个歌单，点歌就能听。</p>
     </div>
 
     <div data-reveal style="--reveal-delay: 80ms">
-      <MusicPlayer client:load />
+      <MusicHub client:load />
     </div>
   </section>
 
