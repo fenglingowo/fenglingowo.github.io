@@ -22,26 +22,80 @@ export interface MusicFavorites {
 }
 
 /**
- * 曲目库：目前只有第一首有音频，其余是占位。
+ * 曲目库：目前 10 首都有音源。
  * 加歌时把音频放进 public/music/，再补上 src 即可。
  */
 export const tracks: Track[] = [
   {
+    id: "yorushika-music",
+    title: "所以我放弃了音乐",
+    artist: "ヨルシカ",
+    src: "/music/所以我放弃了音乐.mp3",
+    cover: "/member_full-1.png",
+  },
+  {
+    id: "mygo-shi-chaoban",
+    title: "诗超绊",
+    artist: "mygo",
+    src: "/music/诗超绊.mp3",
+    cover: "/member_full-2.png",
+  },
+  {
+    id: "zutomayo-usojanai",
+    title: "嘘じゃない",
+    artist: "真夜中",
+    src: "/music/嘘じゃない.mp3",
+    cover: "/member_full-3.png",
+  },
+  {
+    id: "mygo-moudoku",
+    title: "猛独",
+    artist: "mygo",
+    src: "/music/猛独侵袭.mp3",
+    cover: "/member_full-4.png",
+  },
+  {
+    id: "millsage-odd-dice",
+    title: "odd dice",
+    artist: "millsage",
+    src: "/music/Odd Dice.m4a",
+    cover: "/snap_full.png",
+  },
+  {
+    id: "pushin-majo",
+    title: "魔女与折纸",
+    artist: "普信主义",
+    src: "/music/魔女与折纸.mp3",
+    cover: "/snap_full-1.png",
+  },
+  {
+    id: "seishin-rock",
+    title: "摇滚永不停歇",
+    artist: "神圣放逐乐队",
+    src: "/music/摇滚永不停歇.mp3",
+    cover: "/snap_full2.png",
+  },
+  {
     id: "xiaoxuesheng",
-    title: "小学生的原创",
-    artist: "佚名",
+    title: "小学生",
+    artist: "指错",
     src: "/music/xiaoxuesheng.mp3",
     cover: "/member_full4.png",
   },
-  { id: "track-02", title: "待添加曲目 02", artist: "待补充", src: null, cover: "/member_full-1.png" },
-  { id: "track-03", title: "待添加曲目 03", artist: "待补充", src: null, cover: "/member_full-2.png" },
-  { id: "track-04", title: "待添加曲目 04", artist: "待补充", src: null, cover: "/member_full-3.png" },
-  { id: "track-05", title: "待添加曲目 05", artist: "待补充", src: null, cover: "/member_full-4.png" },
-  { id: "track-06", title: "待添加曲目 06", artist: "待补充", src: null, cover: "/member_full.png" },
-  { id: "track-07", title: "待添加曲目 07", artist: "待补充", src: null, cover: "/snap_full.png" },
-  { id: "track-08", title: "待添加曲目 08", artist: "待补充", src: null, cover: "/snap_full-1.png" },
-  { id: "track-09", title: "待添加曲目 09", artist: "待补充", src: null, cover: "/snap_full2.png" },
-  { id: "track-10", title: "待添加曲目 10", artist: "待补充", src: null, cover: "/member_full4.png" },
+  {
+    id: "topkingcream-kingyo",
+    title: "金鱼",
+    artist: "TopKingCream",
+    src: "/music/金鱼坏天气.mp3",
+    cover: "/member_full.png",
+  },
+  {
+    id: "ian-yi-joshikousei",
+    title: "女子高中生神隐事件",
+    artist: "伊恩一",
+    src: "/music/女子高中生神隐事件.mp3",
+    cover: "/member_full-2.png",
+  },
 ];
 
 const trackById = new Map(tracks.map((track) => [track.id, track]));
@@ -56,38 +110,38 @@ function pick(...ids: string[]): Track[] {
 }
 
 /**
- * 歌单：三个占位歌单，封面复用现有图片。
- * 只有《小学生的原创》有音源，所以每个歌单都放了它，保证每个歌单至少能播一首。
+ * 歌单：jpop/anisong 和摇滚两类。
+ * 独摇、术摇的曲目都放在第二张「各种各样的摇滚乐」里。
  */
 export const playlists: Playlist[] = [
   {
     id: "loop",
-    name: "循环播放",
-    description: "最近反复听的那几首，写东西的时候一直放着。",
+    name: "jpop/anisong",
+    description: "一些大众的喜欢的。",
     cover: "/member_full4.png",
-    tracks: pick("xiaoxuesheng", "track-02", "track-03"),
+    tracks: pick("yorushika-music", "mygo-shi-chaoban", "zutomayo-usojanai", "mygo-moudoku"),
   },
   {
-    id: "midnight",
-    name: "深夜耳机",
-    description: "适合一个人待着的时候，音量不用开太大。",
+    id: "rock",
+    name: "各种各样的摇滚乐（流行朋克，中日术摇，数摇，emo++）",
+    description: "我独爱的小众的",
     cover: "/snap_full2.png",
-    tracks: pick("xiaoxuesheng", "track-04", "track-05", "track-06"),
-  },
-  {
-    id: "on-the-road",
-    name: "在路上",
-    description: "走路、坐车、等红灯的时候随手点开。",
-    cover: "/snap_full-1.png",
-    tracks: pick("xiaoxuesheng", "track-07", "track-08", "track-09", "track-10"),
+    tracks: pick(
+      "millsage-odd-dice",
+      "pushin-majo",
+      "seishin-rock",
+      "xiaoxuesheng",
+      "topkingcream-kingyo",
+      "ian-yi-joshikousei",
+    ),
   },
 ];
 
 /** 默认音量（0-1）：首次访问时使用；用户拖动后以浏览器记住的音量为准 */
-export const defaultVolume = 0.7;
+export const defaultVolume = 0.12;
 
-/** 喜欢的曲风和音乐人：占位内容，之后直接改这里 */
+/** 喜欢的曲风和音乐人：继续按自己的口味补充 */
 export const favorites: MusicFavorites = {
-  genres: ["城市流行", "日系摇滚", "电子", "Lo-fi", "民谣"],
-  artists: ["米津玄师", "宇多田光", "落日飞车", "陈绮贞", "YOASOBI"],
+  genres: ["jpop", "独立摇滚", "流行摇滚", "anisong", "VOCALOID"],
+  artists: ["夜鹿", "TOPKINGCREAM", "輕鸞軸心", "指错"],
 };

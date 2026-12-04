@@ -123,7 +123,7 @@ npm run dev
 │  ├─ *.png                   # 头图、人物图（目前未压缩，见「已知问题」）
 │  ├─ favicon.svg
 │  └─ music/
-│     └─ xiaoxuesheng.mp3     # 唯一一首有音源的歌
+│     └─ *.mp3 / *.m4a        # 歌曲音频（按需加载）
 ├─ src/
 │  ├─ components/
 │  │  ├─ Nav.astro            # 顶部导航（滚动后变磨砂条）
@@ -235,7 +235,7 @@ tracks: pick("xiaoxuesheng", "song-02"),
   name: "循环播放",
   description: "最近反复听的那几首。",
   cover: "/member_full4.png",  // 任意 public 下的图片
-  tracks: pick("xiaoxuesheng", "track-02"),
+  tracks: pick("yorushika-music", "mygo-shi-chaoban"),
 }
 ```
 
@@ -252,14 +252,14 @@ export const favorites = {
 };
 ```
 
-> 当前 3 个歌单的名称、介绍、封面，以及 `favorites` 都是占位内容。
+> 歌单封面目前复用站点插画，可以之后再换成专辑/歌单封面；曲风和音乐人直接改上面的 `favorites`。
 
 #### 3.3 改默认音量
 
 改 `src/data/playlist.ts` 顶部的 `defaultVolume`（范围 0–1）：
 
 ```ts
-export const defaultVolume = 0.7;
+export const defaultVolume = 0.12;
 ```
 
 播放器右下角有喇叭键（静音/恢复）和音量滑块。用户拖动后的音量存在浏览器 `localStorage` 的 `music-volume` 里，所以改 `defaultVolume` 只影响第一次访问（或清过站点数据）的访客。
@@ -302,7 +302,7 @@ Tailwind 4 会根据这些变量生成 `bg-paper`、`text-ink` 这类工具类�
 ## 七、交互与动效说明（改之前先看）
 
 - **页面转场**：`BaseLayout.astro` 里用了 Astro 的 `ClientRouter`，路由切换是淡入淡出；所有页面初始化逻辑都挂在 `astro:page-load` 事件上（`src/scripts/ui.ts`）。
-- **音乐模块**：`MusicHub.tsx` 管理小播放器（含音量/静音）、三个可展开歌单和喜好区；点歌单封面展开曲目，点曲目会把播放队列切到该歌单。
+- **音乐模块**：`MusicHub.tsx` 管理小播放器（含音量/静音）、可展开歌单和喜好区；点歌单封面展开曲目，点曲目会把播放队列切到该歌单。
 - **音乐持续播放**：`BaseLayout.astro` 里的 `<audio data-global-audio transition:persist>` 是全站唯一的音频元素，`transition:persist` 让 ClientRouter 切页时保留它；`MusicHub.tsx` 负责模块状态与界面，离开页面不会暂停。非「爱好」页右下角会出现迷你控制条（`ui.ts` 的 `initMiniPlayer`）。
 - **首屏入场**：`Hero.astro` 里用纯 CSS 关键帧依次淡入（kicker → 标题 → 文案 → 按钮 → 签名）。
 - **滚动入场**：给元素加 `data-reveal` 即可，`ui.ts` 用 IntersectionObserver 加 `.is-visible`。
@@ -351,8 +351,8 @@ npm run build   # 产物在 dist/，纯静态
 
 - [ ] 站点名「祈星」、简介、社交链接都是占位，等你替换
 - [ ] 三篇文章是示例内容
-- [ ] 十首歌里只有《小学生的原创》有音源，其余 9 首是占位
-- [ ] 三个歌单的名称、介绍、封面，以及「喜欢的」曲风/音乐人都是占位
+- [x] 10 首歌已接入音源，按 jpop/anisong 和摇滚分成两个歌单
+- [ ] 歌单封面仍复用站点插画，可换成专辑/歌单封面
 - [ ] 六部追番是示例数据
 - [ ] 图片未压缩（头图 3.9MB，全站约 35MB），移动端首屏偏慢
 - [x] 播放器已支持全站持续播放，切页不中断（非爱好页显示迷你控制条）
