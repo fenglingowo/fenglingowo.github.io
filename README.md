@@ -1,51 +1,351 @@
 # 个人小站
 
-基于 Astro 的个人主页，包含文章、音乐和追番。纯静态，没有后端。
+一个纯静态的个人主页：首页 + 关于 + 博客 + 爱好（音乐播放器 / 追番）。
+中文内容，浅色暖调（粉 / 白 / 红 / 黄），没有后端、没有数据库、没有评论和统计。
 
-## 技术栈
+---
 
-- Astro 7 + TypeScript
-- React 19（只用于音乐播放器这类需要交互的模块）
-- Tailwind CSS 4
-- Markdown 内容集合
+## 一、技术栈
 
-## 开发
+| 用途 | 选型 | 版本 |
+| --- | --- | --- |
+| 框架 | Astro（静态输出） | 7.4.x |
+| 语言 | TypeScript | 5.9.x |
+| 交互模块 | React（只在需要交互的地方挂载） | 19.3.x |
+| 样式 | Tailwind CSS 4（通过 `@tailwindcss/vite`） | 4.3.x |
+| 字体 | 霞鹜文楷（`lxgw-wenkai-webfont`，本地打包） | 1.7.0 |
+| 内容 | Markdown 内容集合 + LRC 歌词 | — |
+
+> React 只用于音乐播放器（`src/components/music/MusicPlayer.tsx`），其余页面是 Astro 组件 + 少量原生脚本，默认不加载框架运行时。
+
+## 二、环境要求
+
+- **Node.js ≥ 22.23.4**（Astro 7 的硬性要求；本项目在 Node 24.21.0 上开发）
+- **npm ≥ 9.6.5**（随 Node 一起装）
+- Git（可选，但建议）
+- 系统：Windows / macOS / Linux 均可
+
+检查版本：
+
+```bash
+node -v
+npm -v
+```
+
+> 如果 Node 版本过低，`npm install` 会报 engine 不匹配或 Astro 启动失败，先用 nvm / fnm / 官网安装包装一个新版本。
+
+---
+
+## 三、在新设备上继续开发
+
+### 情况 A：代码已经推到 GitHub（推荐）
+
+```bash
+git clone <仓库地址> personal-site
+cd personal-site
+npm install
+npm run dev
+```
+
+### 情况 B：还没有远程仓库，直接从旧电脑拷
+
+目前本地仓库**还没有配置 remote**，所以新设备要么先在本机推到 GitHub，要么直接拷目录。
+
+拷贝时**必须排除**下面这些（都可以重新生成，且体积很大）：
+
+```
+node_modules/
+dist/
+.astro/
+preview/
+```
+
+Windows 下可以用：
+
+```powershell
+robocopy "D:\旧路径\个人网站" "E:\新路径\个人网站" /E /XD node_modules dist .astro preview .git
+```
+
+> 想保留提交历史就连 `.git` 一起拷（去掉上面命令里的 `.git`）；不想要历史就按原样排除。
+
+### 安装依赖
 
 ```bash
 npm install
-npm run dev      # 本地开发，默认 http://localhost:4321
-npm run build    # 构建到 dist/
-npm run preview  # 预览构建结果
+# 想严格按 package-lock.json 安装（推荐，版本完全一致）
+npm ci
 ```
 
-## 改内容
+国内网络慢的话，先切镜像源（本项目开发时用的就是 npmmirror）：
 
-| 想改什么 | 改哪里 |
+```bash
+npm config set registry https://registry.npmmirror.com
+```
+
+### 启动
+
+```bash
+npm run dev
+```
+
+默认地址 **http://localhost:4321**，改端口用 `npm run dev -- --port 4000`。
+
+### 新设备验证清单
+
+装好后按顺序点一遍，确认环境没问题：
+
+- [ ] 首页头图正常显示，标题文字是深色（说明头图取色脚本跑通了）
+- [ ] 导航「文章」能进列表，点一篇能进详情
+- [ ] 「爱好」页点播放键，进度条会走、歌词会高亮
+- [ ] 「关于」页图片和文字都正常
+- [ ] `npm run build` 成功，生成 7 个页面
+
+---
+
+## 四、常用命令
+
+| 命令 | 作用 |
 | --- | --- |
-| 站点名、导航、社交链接 | `src/site.config.ts` |
-| 文章 | `src/content/blog/*.md` |
-| 歌单 | `src/data/playlist.ts` + `public/music/` |
-| 歌词 | `public/music/lyrics/*.lrc`（标准 LRC 格式） |
-| 追番列表 | `src/pages/hobbies.astro` 里的 `anime` 数组 |
-| 首页文案、头像、头图 | `src/pages/index.astro`、`src/components/Hero.astro` |
-| 关于页 | `src/pages/about.astro` |
+| `npm run dev` | 本地开发，热更新，端口 4321 |
+| `npm run build` | 构建到 `dist/`（纯静态文件） |
+| `npm run preview` | 本地预览构建产物 |
+| `npm run check` | Astro 类型检查（需要先装 `@astrojs/check`） |
 
-图片放在 `public/` 下，用 `/文件名` 引用。
+---
 
-## 目录
+## 五、目录结构
 
 ```
-src/
-├─ components/      导航、页脚、首屏、音乐播放器
-├─ content/blog/    Markdown 文章
-├─ data/            歌单等数据
-├─ layouts/         页面骨架
-├─ pages/           路由
-├─ scripts/         滚动、导航、头图取色等交互
-└─ styles/          全局样式与主题变量
+.
+├─ public/                     # 静态资源，原样拷贝到站点根目录
+│  ├─ *.png                   # 头图、人物图（目前未压缩，见「已知问题」）
+│  ├─ favicon.svg
+│  └─ music/
+│     ├─ xiaoxuesheng.mp3     # 唯一一首有音源的歌
+│     └─ lyrics/
+│        └─ xiaoxuesheng.lrc  # LRC 歌词
+├─ src/
+│  ├─ components/
+│  │  ├─ Nav.astro            # 顶部导航（滚动后变磨砂条）
+│  │  ├─ Footer.astro
+│  │  ├─ Hero.astro           # 首屏：头图、大标题、签名、入场动画
+│  │  └─ music/
+│  │     ├─ MusicPlayer.tsx   # React 播放器（列表 / 歌词 / 进度 / 音量）
+│  │     └─ player.css
+│  ├─ content/
+│  │  └─ blog/*.md            # 文章，文件名就是 URL
+│  ├─ content.config.ts       # 文章字段定义（frontmatter schema）
+│  ├─ data/playlist.ts        # 歌单数据
+│  ├─ layouts/BaseLayout.astro# HTML 骨架、ClientRouter、全局样式引入
+│  ├─ pages/
+│  │  ├─ index.astro          # 首页
+│  │  ├─ about.astro          # 关于
+│  │  ├─ hobbies.astro        # 爱好（音乐 + 追番）
+│  │  └─ blog/
+│  │     ├─ index.astro       # 文章列表 + 标签筛选
+│  │     └─ [slug].astro      # 文章详情 + 上下篇
+│  ├─ scripts/ui.ts           # 滚动入场、导航状态、头图取色、标签筛选
+│  ├─ styles/global.css       # 主题变量、正文排版、通用类
+│  ├─ site.config.ts          # 站点名 / 导航 / 社交链接
+│  └─ utils/date.ts
+├─ astro.config.mjs
+├─ package.json
+└─ tsconfig.json
 ```
 
-## 部署
+---
 
-构建产物是纯静态文件，可以直接放到 GitHub Pages / Vercel / 任意静态托管。
-部署地址确定后，记得在 `astro.config.mjs` 里补上 `site` 字段。
+## 六、内容维护
+
+### 1. 站点信息（名字、导航、社交链接）
+
+改 `src/site.config.ts`：
+
+```ts
+export const site = {
+  name: "祈星",                  // 站点名，导航、页脚、首页都用它
+  title: "祈星的小站",            // <title>
+  description: "...",            // meta description
+  socials: [...],                // 页脚与「关于」页的联系方式
+  nav: [...],                    // 顶部导航
+};
+```
+
+### 2. 新增一篇文章
+
+在 `src/content/blog/` 下新建 `.md` 文件，文件名就是 URL（建议英文或拼音，例如 `my-first-post.md` → `/blog/my-first-post`）：
+
+```md
+---
+title: 文章标题
+description: 一句话摘要，会显示在列表和详情页顶部
+date: 2026-12-01
+tags: [随笔, 前端]
+draft: false
+---
+
+正文用 Markdown 写。
+```
+
+字段说明：
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `title` | 是 | 标题 |
+| `description` | 是 | 摘要 |
+| `date` | 是 | 支持 `2026-12-01` 或完整时间 |
+| `tags` | 否 | 字符串数组，列表页会自动生成筛选按钮 |
+| `draft` | 否 | `true` 时不出现在任何列表里 |
+
+正文排版样式在 `src/styles/global.css` 的 `.prose` 里。
+
+### 3. 新增一首歌
+
+1. 把音频放进 `public/music/`，例如 `public/music/song-02.mp3`
+2. 歌词放进 `public/music/lyrics/song-02.lrc`
+3. 在 `src/data/playlist.ts` 的数组里加一项：
+
+```ts
+{
+  id: "song-02",
+  title: "歌名",
+  artist: "歌手",
+  src: "/music/song-02.mp3",     // 留 null 就是占位曲目，点了不会播放
+  cover: "/member_full-1.png",   // 封面图，任意 public 下的图片
+  lyrics: "/music/lyrics/song-02.lrc",  // 没有歌词就写 null
+}
+```
+
+LRC 格式（一句一行，时间标签是 `[分:秒.毫秒]`）：
+
+```
+[00:00.00] 第一句
+[00:05.20] 第二句
+```
+
+播放器会自动高亮当前句并滚动歌词。
+
+### 4. 新增一部追番
+
+打开 `src/pages/hobbies.astro`，改顶部的 `anime` 数组：
+
+```ts
+{ title: "番名", year: "2026", status: "在看", rating: 9.2, cover: "/xxx.png", note: "一句话短评" }
+```
+
+`status` 目前支持 `在看 / 已看完 / 搁置 / 想看`（不同状态颜色不同，在页面 `<style>` 里）。
+`rating` 填 `0` 就不显示评分角标。
+
+### 5. 换头图 / 换人物图
+
+- 头图：`src/components/Hero.astro` 里的 `<img src="/snap_full2.png">`，替换文件或改路径即可。
+- 首页简介、关于页、追番封面：直接改对应页面里的图片路径。
+- 图片统一放在 `public/` 下，页面里用 `/文件名` 引用。
+
+**头图文字颜色是自动的**：`src/scripts/ui.ts` 会采样图片平均亮度，亮于 0.6 用深色字，否则用浅色字（对应 CSS 里的 `html[data-hero-ink]`）。想手动固定，删掉 `initHeroInk` 调用即可。
+
+### 6. 改主题色 / 圆角 / 阴影
+
+全部集中在 `src/styles/global.css` 顶部的 `@theme` 块：
+
+```css
+--color-paper: #fff9f4;   /* 页面底色 */
+--color-ink: #2b1d22;     /* 主文字 */
+--color-rose: #e35d6a;    /* 强调色 */
+--color-amber: #f4b544;   /* 次强调色 */
+--radius-card: 22px;
+```
+
+Tailwind 4 会根据这些变量生成 `bg-paper`、`text-ink` 这类工具类。
+
+---
+
+## 七、交互与动效说明（改之前先看）
+
+- **页面转场**：`BaseLayout.astro` 里用了 Astro 的 `ClientRouter`，路由切换是淡入淡出；所有页面初始化逻辑都挂在 `astro:page-load` 事件上（`src/scripts/ui.ts`）。
+- **首屏入场**：`Hero.astro` 里用纯 CSS 关键帧依次淡入（kicker → 标题 → 文案 → 按钮 → 签名）。
+- **滚动入场**：给元素加 `data-reveal` 即可，`ui.ts` 用 IntersectionObserver 加 `.is-visible`。
+- **滚动视差**：首屏随滚动上移淡出，靠 `--hero-progress` 变量，在 `ui.ts` 的 `initHeroScroll` 里算。
+- **暗色模式**：目前没做（只有浅色主题）。
+
+---
+
+## 八、构建与部署
+
+```bash
+npm run build   # 产物在 dist/，纯静态
+```
+
+### GitHub Pages（项目页）
+
+1. `astro.config.mjs` 里补上：
+
+```js
+site: 'https://<用户名>.github.io',
+base: '/<仓库名>',
+```
+
+2. 构建产物推到 `gh-pages` 分支，或用 GitHub Actions 自动构建。
+3. 项目根目录需要 `.nojekyll`（Astro 构建时可以用脚本生成，或手动放进 `public/`）。
+
+> 用了 `base` 之后，`public/` 里所有绝对路径引用（`/xxx.png`）也要跟着改成 `/仓库名/xxx.png`，或者改用 Astro 的 `import.meta.env.BASE_URL` 拼接，别漏。
+
+### 用户页 / 自定义域名
+
+不需要 `base`，只填 `site` 即可。
+
+### Vercel / Cloudflare Pages
+
+- 构建命令：`npm run build`
+- 输出目录：`dist`
+- 不需要额外环境变量
+
+部署地址定下来后，把 `astro.config.mjs` 的 `site` 补上（现在故意留空）。
+
+---
+
+## 九、已知问题与待办
+
+### 待办
+
+- [ ] 站点名「祈星」、简介、社交链接都是占位，等你替换
+- [ ] 三篇文章是示例内容
+- [ ] 十首歌里只有《小学生的原创》有音源，其余 9 首是占位
+- [ ] 歌词文件是格式占位，需要换成真歌词
+- [ ] 六部追番是示例数据
+- [ ] 图片未压缩（头图 3.9MB，全站约 35MB），移动端首屏偏慢
+- [ ] 播放器只在爱好页，切页会停止
+- [ ] GitHub 仓库未创建、未推送、未部署
+
+### 已明确不做
+
+评论、访问统计、友链、留言板、时光轴、归档页。
+
+### 常见问题
+
+**Q：`npm run dev` 报 `EBUSY` / `ENOENT ... index.astro`？**
+编辑器保存时会生成临时目录，Vite 监听器偶尔会扫到。刷新页面或重启 `npm run dev` 即可，不影响构建。
+
+**Q：播放器点了没声音？**
+先确认 `public/music/` 里文件名和 `playlist.ts` 的 `src` 完全一致（大小写敏感）。浏览器还要求用户点击后才能播放，直接刷新页面不会自动响。
+
+**Q：字体加载很慢？**
+霞鹜文楷按 unicode-range 切成很多 woff2，首次访问会逐步加载，属正常现象。要更快可以自己子集化字体（`subset-font`）。
+
+**Q：`npm install` 有 `sharp` 的 install-scripts 警告？**
+sharp 的可选二进制依赖，目前没用到 Astro 图片优化，可以忽略；以后要用图片优化再执行 `npm install-scripts approve sharp`。
+
+**Q：git 提交时一堆 `LF will be replaced by CRLF` 警告？**
+Windows 换行符提示，无害。想去掉可以设 `git config core.autocrlf true`。
+
+---
+
+## 十、Git 约定
+
+- 分支：`main`
+- 提交信息用中文，按 `类型: 说明` 格式，例如：
+  - `feat: 增加文章详情页目录`
+  - `fix: 修复移动端导航溢出`
+  - `docs: 补充部署说明`
+  - `chore: 更新依赖`
+- `node_modules/`、`dist/`、`.astro/`、`preview/`、`提示词.txt` 已在 `.gitignore` 里
